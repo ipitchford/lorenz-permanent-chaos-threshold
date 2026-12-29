@@ -1,0 +1,51 @@
+# job second_range_inequalities
+# command second/range/inequalities.py
+# sources 9707ee736b6da11a72eb63408a94e9180673c01f3eee17ef2784e1318888c2ab
+# program 0390545d898f1d57c5fa1c89a70a3aa756cc18a2ee6e658bfc0e0a3a5c65b36d
+# status 0
+# output 796f5c9a01d8f35c5641e2741f3b535cbf06ca98057640bcc7c9ceb1b83be8b0
+lambda lower                       1.3216
+lambda upper                       5.2
+k                                  0.000210656753408
+kz                                 0.001
+k abs(x)                           0.001041
+abs(Zu)                            0.01399
+abs(Zv)                            0.005218
+Z above -1.3 v^2                   0.0118895348837
+Z below 2.3 u^2                    0.0360309278351
+z decay rate bound                 0.00708436333333
+z ceiling                          26.7666666667
+v boundary                         0.01616
+u boundary lower                   0.086318
+u boundary upper sign              0.7711
+unstable sector                    0.0266666666667
+complement decay                   16.232
+variation lower                    0.0712
+variation upper                    0.1112
+dv face                            2.3412
+dz face                            3.0375
+A growth                           0.0733833333333
+B face                             2.1764
+C face                             0.62132
+basic passage                      0.00935779816514
+strengthened passage               0.00577981651376
+flux                               0.7690619179
+real part lambda on disk           42.32
+a1 modulus on disk                 570.36
+all z through launch               20.7503076923
+tail through degree 32             1.99987433376e-19
+cut bottom                         0.0010895
+cut top                            0.00134
+short sides inside band            0.2
+nonexiting u                       0.00066
+separation factor                  0.034
+power prefactor                    0.00440366972477
+power exponent                     0.00508196721311
+integrated gain, 100th power       0.788660240118
+far left                           0.03
+far right                          0.03
+beyond cut                         0.03
+intermediate length gain           0.045
+mesh length                        1.190984
+Hopf parameter 470/19
+PASS

@@ -1,0 +1,78 @@
+{
+ "schemaVersion": "1.0",
+ "release": "lorenz-permanent-chaos-threshold",
+ "version": "0.1.0-candidate",
+ "doi": "10.5281/zenodo.25737945",
+ "conceptDoi": "10.5281/zenodo.25737944",
+ "authors": [
+  "Anonymous"
+ ],
+ "status": "unrefereed candidate; AI-assisted; computer-assisted proof; not peer reviewed; not formally verified",
+ "setting": "Lorenz equations x' = 10(y-x), y' = r x - y - x z, z' = x y - (8/3) z, that is sigma = 10 and b = 8/3 only. N counts the turns (pieces of an orbit between consecutive downward crossings of z = r-1) up to and including the first one that ends outside the strips S_r: two explicit narrow curved strips in that plane, exchanged by the symmetry, of width 0.003 and length about 10.8 in y. lambda = (sqrt(81+40 r)-11)/2 is the expansion rate at the origin; gamma* = lambda(r*)/b.",
+ "claims": [
+  {
+   "id": "theorem-A-threshold",
+   "paperLocation": "Theorem A",
+   "statement": "For 24.0578 <= r <= 24.0580 the flow has a specified symmetric pair of saddle cycles, located by explicit bounds. There is exactly one r* in this interval for which a branch of the unstable manifold of the origin tends to one of the two cycles. At r* one branch tends to each cycle. 24.057900388010 < r* < 24.057900388011, and the branch crosses the stable manifold of the cycle with nonzero speed as r passes r*.",
+   "evidence": "computer-assisted: src/crisis and, separately, src/second; the interval of width 1e-12 from src/second/tight.py alone; written proof in Sections 2 to 6"
+  },
+  {
+   "id": "theorem-B-permanent-chaos",
+   "paperLocation": "Theorem B",
+   "statement": "For every r with r* < r <= 24.741 there is a bounded open trapping region, invariant under the symmetry, whose maximal invariant set contains the origin, is singular hyperbolic and is the omega-limit set of a single orbit. It carries a unique physical probability measure, which describes the time averages of Lebesgue almost every orbit starting in the region. For r < 470/19 the two other equilibria are asymptotically stable and lie outside the region.",
+   "evidence": "computer-assisted: src/crisis, src/range and, separately, src/second; written proof in Sections 6, 8 and 9; the physical measure from a cited theorem of Araujo, Pacifico, Pujals and Viana"
+  },
+  {
+   "id": "theorem-C-lifetime-bounds",
+   "paperLocation": "Theorem C",
+   "statement": "(a) For all r < r* sufficiently close to r* the orbit of almost every point of the strips tends to one of the two equilibria. (b) Let 0 < m <= M. There are delta_0 > 0 and 0 < c <= C, all depending on m and M, such that for 0 < delta = r*-r < delta_0, p = delta^gamma*, and every starting density between m and M: C p < 1, (1-C p)^n <= Pr(N > n) <= (1-c p)^n for all integers n >= 0, and the mean of N lies between (1/C) delta^(-gamma*) and (1/c) delta^(-gamma*). (c) The mean elapsed time satisfies bounds of the same form.",
+   "evidence": "written proof in Section 7 from the computer-assisted propositions"
+  },
+  {
+   "id": "theorem-D-limit-law",
+   "paperLocation": "Theorem D",
+   "statement": "For a fixed smooth positive starting density there is a constant 0 < l < infinity, independent of the density, such that as r tends to r* from below E N ~ (1/l) (r*-r)^(-gamma*), Pr(N/E N > s) tends to exp(-s) for every s >= 0, and all positive moments converge. The elapsed time satisfies the same statements with another constant.",
+   "evidence": "written proof in Section 10"
+  },
+  {
+   "id": "theorem-E-explicit-case",
+   "paperLocation": "Theorem E",
+   "statement": "At r = 24.0578, for starting points uniform with respect to area on the strips: Pr(N > 10^9) > 0.99687, E N > 3.19e11, the mean elapsed time exceeds 1.595e11 time units, and E N is finite.",
+   "evidence": "computer-assisted: src/finite and src/crisis (one program, not two); written proof in Section 11"
+  }
+ ],
+ "estimatesNotProved": [
+  "A mean number of turns near 10^18 at r = 24.0578, and the points of Figure 2, are floating-point estimates without error bounds."
+ ],
+ "notClaimed": [
+  "Discovery of the transition, of its mechanism or of the exponent.",
+  "That the attractor is the only attractor of the flow, that it continues to r = 28, or anything for r > 24.741.",
+  "Anything about typical orbits at r = r*, or about orbits that start far from the strips.",
+  "A rate of convergence or a proved numerical value of 1/l in Theorem D; a value of delta_0; bounds uniform over all starting densities.",
+  "Other values of sigma and b; systems with noise; numerical simulations with rounding.",
+  "Any statement about weather, climate or a real fluid.",
+  "Absolute priority. The paper says that no earlier proof of these statements for these equations is known to it; the searches had a limited scope.",
+  "Formal verification; correctness of the C++ compiler, the processor, Python and FLINT is assumed."
+ ],
+ "dependencies": [
+  {
+   "work": "Araujo, Pacifico, Pujals, Viana (2009), Theorem B",
+   "use": "existence, uniqueness and basin of the physical measure"
+  },
+  {
+   "work": "FLINT with Arb, through python-flint 0.9.0",
+   "use": "src/second/tight.py only"
+  }
+ ],
+ "verification": {
+  "command": "cd package && python3 run_all.py --threads 2",
+  "expectedFinalLine": "ALL COMPUTATIONS AND CHECKS SUCCEEDED",
+  "expectedExitStatus": 0,
+  "approximateTime": "about 40 minutes of processor time",
+  "quickCommand": "python3 run_all.py --quick",
+  "quickFinalLine": "QUICK SELECTION SUCCEEDED. This selection does not prove the theorems.",
+  "storedRecordsCommand": "python3 check_records.py",
+  "storedRecordsFinalLine": "ALL 48 STORED RECORDS ACCEPTED. Nothing was recomputed.",
+  "boundary": "The programs prove inequalities. The theorems follow from them by the written arguments, which no program checks."
+ }
+}

@@ -1,0 +1,7 @@
+# job second_inputs
+# command second/inputs.py
+# sources 9707ee736b6da11a72eb63408a94e9180673c01f3eee17ef2784e1318888c2ab
+# program d3dd0fddfa701b8a1ffc433519d98bfa8621f38be25063bbd4ee21cca82df00d
+# status 0
+# output 1a3392a60f38204cf531ce1aa3c0392aee8a7d4c0c16dc5c46ba39e176658c6b
+tables agree

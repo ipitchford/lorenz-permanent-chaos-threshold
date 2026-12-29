@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it using these metadata."
+type: software
+title: "Where chaos becomes permanent in the Lorenz equations"
+abstract: "Unrefereed research candidate. Context: In the Lorenz equations with the classical values sigma = 10 and b = 8/3, irregular motion can last for an enormously long time and still end in a steady state. Beyond a value of r near 24.06 it becomes permanent. This has been known from computations since the 1970s. Afraimovich, Bykov and Shil'nikov described the mechanism, Kaplan and Yorke the temporary chaos, and Yorke and Yorke derived the exponent of the lifetime under an assumption on the density of surviving orbits. Results: The paper proves that the transition takes place and locates it. Theorem A: exactly one r* in [24.0578, 24.0580] at which the two branches of the unstable manifold of the origin tend to a specified symmetric pair of saddle cycles; 24.057900388010 < r* < 24.057900388011. Theorem B: for every r with r* < r <= 24.741 there is a trapping region with one transitive singular hyperbolic attractor and a unique physical measure; for r < 470/19 it coexists with two stable equilibria. Theorem C: for r slightly below r*, almost every orbit from two explicit narrow strips ends at an equilibrium, and for starting densities between fixed bounds the mean number of turns is comparable to (r*-r)^(-gamma), gamma = 3.99382550897..., with constants that depend on the bounds. Theorem D: for a fixed smooth positive density the mean is asymptotic to a constant times this power, and the normalised number of turns has an exponential law in the limit. Theorem E: at r = 24.0578, for uniform starts in the strips, more than 99.687% of the orbits have not left after 10^9 turns, and the mean is above 3.19 times 10^11 and finite. Method: Validated integration with interval arithmetic for whole intervals of r, together with written proofs. A second program with separate code repeats the computations for Theorems A to D; Theorem E rests on the first program only. Scope: Only sigma = 10 and b = 8/3. Not claimed: discovery of the transition or of the exponent; that the attractor is the only one or continues to r = 28; the behaviour of typical orbits at r*; a rate of convergence or a value of the constant; anything about weather or real fluids. A mean near 10^18 turns at r = 24.0578 is a numerical estimate, not a theorem. Assurance: AI-assisted; computer-assisted proof. AI-assisted adversarial reviews checked parts and then a draft of the paper. They found one statement that was false as printed (the order of the constants in Theorem C), missing arguments in the proof of Theorem D, and claims about the checker that went too far; all were repaired. A new review of the changed proofs found no major defect. The last changes were checked by the producer only. No human specialist has checked the work. Not peer reviewed; not formally verified. Files: One ZIP file holds the paper with its source, the programs, their complete output and the documentation. The separate PDF is the paper alone. Author and licence: Author: Anonymous. Everything in the package, the programs included: CC0-1.0. The fonts embedded in the PDF files keep their own licences (licences/FONTS.txt). Cited works keep their own rights."
+authors:
+  - name: "Anonymous"
+version: "0.1.0-candidate"
+date-released: "2026-12-29"
+doi: "10.5281/zenodo.25737945"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25737945"
+    description: "This version"
+  - type: doi
+    value: "10.5281/zenodo.25737944"
+    description: "All versions (concept DOI)"
+repository-code: "https://github.com/ipitchford/lorenz-permanent-chaos-threshold"
+url: "https://evidencepress.org/releases/lorenz-permanent-chaos-threshold/"
+license: CC0-1.0
+keywords:
+  - "Lorenz equations"
+  - "transient chaos"
+  - "preturbulence"
+  - "metastable chaos"
+  - "boundary crisis"
+  - "Lorenz attractor"
+  - "singular hyperbolic attractor"
+  - "heteroclinic connection"
+  - "escape rate"
+  - "exponential law"
+  - "computer-assisted proof"
+  - "interval arithmetic"
+preferred-citation:
+  type: article
+  title: "Where chaos becomes permanent in the Lorenz equations"
+  authors:
+    - name: "Anonymous"
+  year: 2026
+  doi: "10.5281/zenodo.25737945"
+  publisher:
+    name: "Zenodo"
+  notes: "Version 0.1.0-candidate; unrefereed; not peer reviewed"

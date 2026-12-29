@@ -1,0 +1,1304 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\setlength{\emergencystretch}{2em}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,longtable,microtype,xcolor,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcolumntype{R}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Rs}{\mathsf R}
+\newcommand{\Dm}{D_m}
+% Tables of Appendix A: numbered rows with thin rules, which may break across pages.
+\newcounter{test}
+\newcommand{\T}{\stepcounter{test}\arabic{test}&}
+\newcommand{\nr}{\\\specialrule{.2pt}{2.5pt}{2.5pt}}
+\newenvironment{tests}{\setcounter{test}{0}\small\setlength{\LTpre}{8pt}\setlength{\LTpost}{8pt}%
+\begin{longtable}{@{}rR{.265\textwidth}R{.255\textwidth}R{.265\textwidth}l@{}}
+\toprule&statement&test&domain&enforced\\\midrule\endhead\bottomrule\endfoot}{\end{longtable}}
+\newcommand{\iv}[2]{[#1,\,#2]}
+\newcommand{\file}[1]{\texttt{#1}}
+% Ends of the parameter ranges and the main numbers.
+\newcommand{\rlo}{24.057900388010}
+\newcommand{\rhi}{24.057900388011}
+\newcommand{\rtop}{24.741}
+\newcommand{\gammanum}{3.99382550897}
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\inter}{int}
+\DeclareMathOperator{\cof}{cof}
+\DeclareMathOperator{\diag}{diag}
+\title{Where chaos becomes permanent in the Lorenz equations}
+\author{Anonymous}
+\date{29 December 2026\\[2pt] {\small Version 0.1.0-candidate, unrefereed. \href{https://doi.org/10.5281/zenodo.25737945}{doi:10.5281/zenodo.25737945}}}
+\begin{document}
+\maketitle
+\begin{abstract}
+In the Lorenz equations with the classical values $\sigma=10$ and $b=8/3$, irregular motion can last for an enormously long time and still end in a steady state. As the parameter $r$ increases to a critical value $r_*$, this temporary chaos becomes permanent. The transition has been known from computations since the 1970s. We prove that it takes place, and locate it. There is exactly one $r_*$ in $[24.0578,24.0580]$ at which the two branches of the unstable manifold of the origin tend to a specified symmetric pair of unstable periodic orbits (saddle cycles), and
+\[\rlo<r_*<\rhi .\]
+For every $r$ with $r_*<r\le\rtop$ there is a trapping region with one transitive singular hyperbolic attractor. It carries one physical measure, which describes the time averages of almost every orbit that starts in the region. For $r<470/19=24.7368\ldots$ this permanent chaos coexists with two stable equilibria. For $r$ slightly below $r_*$ almost every orbit from two explicit narrow strips in the chaotic region ends at one of the equilibria. For starting points with a density between fixed positive bounds, the mean number of turns before the orbit leaves is comparable to $(r_*-r)^{-\gamma_*}$ as $r$ tends to $r_*$ from below. Here $\gamma_*=3(\sqrt{81+40r_*}-11)/16=\gammanum\ldots$ is the exponent that Yorke and Yorke derived in 1979 under an assumption on the density of surviving orbits. For a fixed smooth distribution of starting points the mean is asymptotic to a constant times this power, and the number of turns divided by its mean has an exponential distribution in the limit. An explicit case: at $r=24.0578$, for starting points distributed uniformly over the strips, more than $99.687\%$ of the orbits have not left after $10^9$ turns, and almost all of them leave eventually. The proofs combine analysis with interval arithmetic, and the programs are supplied.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+\subsection{Temporary and permanent chaos}
+Lorenz's equations \cite{Lorenz1963}
+\begin{equation}\label{eq:lorenz}
+\dot x=10(y-x),\qquad \dot y=rx-y-xz,\qquad \dot z=xy-bz,\qquad b=\tfrac83,
+\end{equation}
+are a small model of a fluid layer heated from below. The parameter $r>0$ measures the heating. For $r>1$ there are two steady states of convection,
+\begin{equation}\label{eq:equilibria}
+C_\pm=(\pm a,\pm a,r-1),\qquad a=\sqrt{b(r-1)},
+\end{equation}
+which correspond to rolls turning in one sense or the other. The third steady state, the origin, is unstable. Lorenz studied $r=28$, where $C_\pm$ are unstable too and a typical orbit turns irregularly, now around one of them and now around the other, without end. This is \emph{permanent} chaos.
+
+For somewhat smaller $r$ the picture on a screen is the same for a long time. An orbit switches irregularly between the two sides, and nearby orbits separate. Then, without warning, the orbit comes close enough to one of the two steady states and spirals into it. The chaos was \emph{temporary}. Its length is erratic from one start to the next, and its average grows steeply with $r$. At $r=24.0578$ numerical estimates put the average near $10^{18}$ turns, more than the age of the universe if one turn took one second. A trajectory that has survived a billion simulated turns may still escape. The question is therefore one for proof. Is there a definite value of $r$ at which the chaos stops being temporary, what happens there, and how does the lifetime diverge? We answer these questions for \eqref{eq:lorenz}. We locate the value to eleven decimals. We prove that just above it, and up to $r=\rtop$, the chaos is permanent, and that just below it almost every orbit from an explicit region escapes. For one explicit value of $r$ we show that more than $99.687\%$ of the starts in this region are still in the chaotic regime after a billion turns, although almost all of them will leave.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{figures/section.pdf}
+\caption{The transition, computed in ordinary floating-point arithmetic. Each orbit is recorded when it crosses the plane $z=r-1$ downwards. The symmetry $(x,y)\mapsto(-x,-y)$ is used to put all crossings on one strip, and the ordinate $y$ is plotted. Dots: orbits before escape (left of $r_*$) and in the permanent regime (right). Blue: the first two crossings of the unstable manifold of the origin, which in this computation bound the ordinates of the chaotic set. Dashed: the saddle cycle, an unstable periodic orbit around $C_+$. Green: the steady state $C_+$, stable for $r<470/19$. Right: enlargement. When the blue curve lies above the dashed one, orbits that follow the unstable manifold closely pass the cycle and are lost to the steady state. Just beyond $r_*$ these orbits stay on the near side of the cycle. The proof compares the blue point with the whole stable curve of the cycle, not with the cycle alone.}\label{fig:section}
+\end{figure}
+
+Figure~\ref{fig:section} shows the mechanism, which has been understood since the 1970s. Around each of $C_\pm$ there is an unstable periodic orbit, a saddle cycle. Near the cycle its stable manifold acts as a wall. Orbits that pass on one side spiral into the steady state, and orbits on the other side return to the chaotic region, at least for the time being. The chaotic region reaches furthest towards the wall along orbits that have passed extremely close to the origin, and these follow one of the two branches of the unstable manifold of the origin. Below the critical value the branch overshoots the wall, and the orbits near it are lost. Just above, it falls short, and these orbits turn back in front of the wall. At the critical value the branch lands exactly on the wall and tends to the cycle. This picture compares the wall with the orbits that follow the branch. That no other orbit of the region escapes has to be proved, and from $r=24.058$ on the proof uses other boundaries than the wall.
+
+Two quantities decide how long temporary chaos lasts when the overshoot is small. An orbit is lost only if it passes very close to the stable manifold of the origin. On a curve of starting points that crosses this manifold, the points lost at the next turn fill a short interval. Its width is about the overshoot raised to the power $\gamma$, where $\gamma$ is the ratio of the expansion rate at the origin to the slower contraction rate there. The overshoot is nearly proportional to $r_*-r$, and $\gamma$ is close to $4$. So, close to the threshold and for starting points chosen at random as in Theorem~\ref{thm:D}, a thousandth of the distance to the threshold multiplies the mean lifetime by about $10^{12}$ (Figure~\ref{fig:lifetime}).
+
+\begin{figure}[t]
+\centering\includegraphics[width=.62\textwidth]{figures/lifetime.pdf}
+\caption{Mean number of turns before escape against the distance to the threshold. The points are floating-point estimates without error bounds (Section~\ref{sec:numerics}). The line has the slope proved in Theorems~\ref{thm:C} and~\ref{thm:D}; its height is fitted to the last point. Theorems~\ref{thm:C} and~\ref{thm:D} concern the limit towards the left, without a value for where it sets in. Theorem~\ref{thm:E} concerns the right edge of the shaded part.}\label{fig:lifetime}
+\end{figure}
+
+\subsection{Results}
+Throughout, $\sigma=10$ and $b=8/3$. We write $\varphi_t$ for the flow of \eqref{eq:lorenz} and $\iota(x,y,z)=(-x,-y,z)$ for its symmetry. A \emph{turn} is the piece of an orbit between two consecutive downward crossings of the plane $z=r-1$. At the origin the linearised equations have the eigenvalues
+\begin{equation}\label{eq:eigen}
+\lambda=\lambda(r)=\tfrac12\bigl(\sqrt{81+40r}-11\bigr)>0,\qquad -b,\qquad -\mu=-(11+\lambda),
+\end{equation}
+and we put
+\begin{equation}\label{eq:gamma}
+\gamma(r)=\frac{\lambda(r)}b=\frac{3(\sqrt{81+40r}-11)}{16},\qquad\alpha=\frac1\gamma .
+\end{equation}
+
+\begin{maintheorem}[The threshold]\label{thm:A}
+For $24.0578\le r\le24.0580$ the flow has a symmetric pair of saddle cycles $\Gamma_\pm=\Gamma_\pm(r)$. Each crosses $z=r-1$ downwards once, $\Gamma_+$ at a point with $x\in\iv{6.10821}{6.10857}$ and $y\in\iv{4.79236}{4.79293}$. There is exactly one $r_*$ in this interval for which a branch of the unstable manifold of the origin tends to one of the two cycles. At $r_*$ one branch tends to $\Gamma_+$ and the other to $\Gamma_-$. Moreover
+\begin{equation}\label{eq:rstar}
+\rlo<r_*<\rhi,
+\end{equation}
+and the unstable branch crosses the stable manifold of the cycle with nonzero speed as $r$ passes $r_*$.
+\end{maintheorem}
+
+It follows that $\gamma_*=\gamma(r_*)$ satisfies $3.9938255089731<\gamma_*<3.9938255089733$.
+
+\begin{maintheorem}[Permanent chaos]\label{thm:B}
+For every $r$ with $r_*<r\le\rtop$ there is a bounded open set $U_r$, invariant under $\iota$, with $\varphi_t(\overline{U_r})\subset U_r$ for all $t>0$, whose maximal invariant set $\Lambda_r$ has the following properties.
+\begin{enumerate}
+\item[(a)] $\Lambda_r$ contains the origin, is singular hyperbolic, and is the $\omega$-limit set of a single orbit.
+\item[(b)] $\Lambda_r$ carries a unique physical probability measure $\mu_r$. For Lebesgue almost every point $p$ of $U_r$ and every continuous function $\psi$ the time averages $\frac1T\int_0^T\psi(\varphi_tp)\,dt$ tend to $\int\psi\,d\mu_r$.
+\item[(c)] For $r<470/19$ the equilibria $C_\pm$ are asymptotically stable and lie outside $U_r$.
+\end{enumerate}
+\end{maintheorem}
+
+The definition of singular hyperbolicity is recalled in Section~\ref{sec:trap}. It excludes stable periodic orbits in $\Lambda_r$, and it persists under small changes of the equations. We call $\Lambda_r$ \emph{a} Lorenz attractor. We do not claim that $\Lambda_r$ is the only attractor of the flow, nor that it continues to the classical attractor at $r=28$. We claim nothing about the long-time behaviour of typical orbits at $r=r_*$ itself.
+
+For the other side we need an ensemble. Section~\ref{sec:returns} defines a curved strip $\mathcal C_r$ in the plane $z=r-1$, of width $0.003$ and length about $10.8$ in $y$, which crosses the stable manifold of the origin and whose two ends are pieces of the stable manifolds of the cycles. Let $\mathcal S_r=\mathcal C_r\cup\iota\mathcal C_r$, and choose a starting point at random in $\mathcal S_r$. While the orbit is trapped by the chaos it returns to $\mathcal S_r$. Let $N$ be the number of turns up to and including the first one that ends outside $\mathcal S_r$. If there is no such turn, we put $N=\infty$. This includes the orbits that have no further crossing because they tend to the origin. We say that the orbit \emph{leaves} at the crossing that ends turn $N$.
+
+\begin{maintheorem}[Temporary chaos and its lifetime]\label{thm:C}
+\begin{enumerate}
+\item[(a)] For all $r<r_*$ sufficiently close to $r_*$ the orbit of almost every point of $\mathcal S_r$ tends to $C_+$ or to $C_-$.
+\item[(b)] Let $0<m\le M$. There are $\delta_0>0$ and $0<c\le C$, all three depending on $m$ and $M$, such that the following holds for $0<\delta=r_*-r<\delta_0$ and $p=\delta^{\gamma_*}$. If the starting point has a probability density between $m$ and $M$ with respect to normalised area on $\mathcal S_r$, then $Cp<1$ and, for all integers $n\ge0$,
+\begin{equation}\label{eq:thmC}
+(1-Cp)^n\le\Pr(N>n)\le(1-cp)^n,\qquad \frac{1}{C}\,(r_*-r)^{-\gamma_*}\le\E N\le\frac1c\,(r_*-r)^{-\gamma_*}.
+\end{equation}
+\item[(c)] Under the hypotheses of (b) the mean time until the orbit leaves satisfies bounds of the same form as $\E N$. So does the mean time until the orbit first enters either of the two disjoint balls of radius $\eta$ about $C_+$ and $C_-$, for each sufficiently small fixed $\eta>0$. Here $\delta_0$ and the constants may depend on $\eta$ too.
+\end{enumerate}
+\end{maintheorem}
+The distance $\delta_0$ has to depend on both $m$ and $M$. Let $p_1<p_2$ belong to two distances below $\delta_0$. As $Cp_2<1$, the lower bound in \eqref{eq:thmC} implies $\Pr(N>n)\ge(1-p_1/p_2)^n$ at the smaller distance, whatever $C$ is. For suitable $p_1$, $p_2$ and $n$ this fails if the density gives enough mass to the points lost within $n$ turns. Such densities are admitted if $m<1$ is fixed and $M$ is large, and also if $M>1$ is fixed and $m$ is small.
+
+\begin{maintheorem}[The limit law]\label{thm:D}
+Let the starting point have a fixed smooth positive density on the strips. This is made precise at the beginning of Section~\ref{sec:limit}; the density may not depend on $r$. There is a constant $\ell$ with $0<\ell<\infty$, independent of this density, such that as $r\uparrow r_*$
+\begin{equation}\label{eq:thmD}
+\E N\sim\frac1\ell\,(r_*-r)^{-\gamma_*},\qquad \Pr\Bigl(\frac{N}{\E N}>s\Bigr)\to e^{-s}\quad(s\ge0).
+\end{equation}
+More precisely $(r_*-r)^{a\gamma_*}\,\E N^a\to\Gamma(1+a)\,\ell^{-a}$ for every $a>0$. The time that passes until the orbit leaves the strips satisfies the same three statements with another constant in place of $\ell$. The theorem gives no rate of convergence and no numerical value of $\ell$.
+\end{maintheorem}
+
+\begin{maintheorem}[An explicit case]\label{thm:E}
+Let $r=24.0578$, and let the starting point have the uniform distribution with respect to normalised area on the two strips $\mathcal S_r$. Then
+\begin{equation}
+\Pr(N>10^9)>0.99687,\qquad \E N>3.19\cdot10^{11},
+\end{equation}
+the mean time before the orbit leaves exceeds $1.595\cdot10^{11}$ in the units of \eqref{eq:lorenz}, and $\E N<\infty$. In particular almost every orbit leaves.
+\end{maintheorem}
+
+At $r=24.0578$ the distance to the threshold is $r_*-r=1.00388\ldots\cdot10^{-4}$. The bounds of Theorem~\ref{thm:E} are not sharp: numerically $\E N$ is about $9\cdot10^{17}$. The theorem is about exact solutions of \eqref{eq:lorenz}, without noise or rounding, and about this particular distribution of starting points. The constant $1/\ell$ in Theorem~\ref{thm:D} is given by a formula, \eqref{eq:ell}, but we have no proved numerical value for it.
+
+\subsection{What was known}\label{sec:known}
+Most of what we prove was observed or predicted long ago, and we make no claim of discovery. The following account is not a complete history. Robbins \cite{Robbins1977} reported irregular transients and coexistence in a model of a simple dynamo; Kaplan and Yorke \cite[p.~96]{KaplanYorke1979} credit her with observing long transients, and Pianigiani and Yorke \cite[p.~351]{PianigianiYorke1979} with the value $24.06$. Afraimovich, Bykov and Shil'nikov \cite[pp.~337--339]{ABS1977} described the mechanism explicitly: the attractor arises when the unstable branches of the origin connect to the two cycles, at $r\approx24.06$ for the present $\sigma$ and $b$. They announced a theorem about return maps in which a monotone change of sign of the gap is assumed. Their later paper \cite{ABS1983} gives proofs of the announced results under geometric hypotheses on the map, and discusses their computations for the equations. Bykov and Shilnikov \cite{BykovShilnikov1992} use a signed gap like the one in Section~\ref{sec:gap} and a return map with a cusp of power $b/\lambda$. Kaplan and Yorke \cite{KaplanYorke1979} studied the regime of temporary chaos, called preturbulence. They described the two connections and the coexistence with stable equilibria above the transition near $24.06$, and stated that these were numerical observations. In their computations the number of sign changes of $x$ had roughly an exponential distribution, once the counts $0$ and $1$ were left out.
+
+The lifetime law is due to Yorke and Yorke \cite[pp.~270--275]{YorkeYorke1979}. They derived the power $(r_*-r)^{-\lambda/b}$ from the linear passage at the origin, assuming that the gap closes with nonzero speed and that the average density of surviving orbits near the place where the losses occur has a finite positive limit. The derivation concerns the scaling of the mean. It does not give the distribution of the lifetime. Grebogi, Ott, Romeiras and Yorke \cite[Section~IV.B]{GORY1987} gave a second heuristic derivation. Grebogi, Ott and Yorke placed the transition in their theory of crises \cite{GOY1982,GOY1983,GOY1985,GOY1986}: read with $r$ decreasing, it is a boundary crisis \cite[Section~4]{GOY1983}. Pianigiani and Yorke \cite{PianigianiYorke1979} founded the theory of expanding maps with escape. Keller and Liverani \cite{KellerLiverani2009} gave exact first-order formulas for escape through small holes under spectral assumptions. A cusp map is one of their examples, and in this example the power of the cusp is greater than $1/2$. Here the power is $\alpha=0.2503\ldots$, and the map changes with the hole. The proof below argues directly and assumes no smooth reduction to one dimension.
+
+The connection has been computed repeatedly, and it is a standard example for numerical methods \cite{DKVK2008}. Dieci and Rebaza \cite[Example~4.1]{DieciRebaza2004} obtained $24.057900322267$ by a boundary value method. Its first seven decimals are those of \eqref{eq:rstar}, but it is smaller than our lower bound by about $6.6\cdot10^{-8}$, so it does not lie in our interval. Doedel, Krauskopf and Osinga \cite{DKO2006,DKO2015} computed the global manifolds around it. In \cite[Statement~1]{DKO2015} they summarise their computations in a description of the whole phase space before and after the transition. Creaser, Krauskopf and Osinga \cite{CKO2017} followed the connection in several parameters. Barge and Sanjurjo \cite{BargeSanjurjo2020} studied the evolution of the strange set through this and the neighbouring bifurcations with the Conley index. Tantet, Lucarini and Dijkstra \cite{TLD2018} approximated the transfer operators of the flow on a grid, for $r$ between $22$ and $25$. In their computations an eigenvalue of the generator, whose real part they read below the transition as the rate of escape from the chaotic set, approaches the imaginary axis at the transition near $24.06$, while the decay of correlations on the chaotic set gives no sign of it.
+
+On the side of proof, Tucker \cite{Tucker2002} showed that the classical equations at $r=28$ have a robust attractor that supports a unique physical measure. Ara\'ujo, Pacifico, Pujals and Viana \cite{APPV2009} proved for $C^2$ flows that every singular hyperbolic attractor in dimension three has a unique physical measure, and that its basin has full volume in the topological basin of the attractor. We use this for Theorem~\ref{thm:B}(b). Mrozek, Srzednicki and Wanner \cite{MSW2026} recently proved chaotic dynamics at $r=18$, in the regime of temporary chaos.
+
+We know of no earlier proof of the statements of Theorems~\ref{thm:A}--\ref{thm:E} for the equations \eqref{eq:lorenz}.
+
+\subsection{How the proof goes}\label{sec:plan}
+Computation supplies a finite list of inequalities about the first return to the section $z=r-1$. They are collected in Propositions~\ref{prop:cycle}, \ref{prop:strip} and~\ref{prop:wide}, and Appendix~\ref{app:tests} says which test in which program proves each of them. They hold for whole intervals of $r$ and whole pieces of the section. Two kinds of motion cannot be covered by finitely many computed flights: passages near the origin, which can last arbitrarily long, and infinitely many successive returns. The first is treated by differential inequalities that hold without any limit on time (Section~\ref{sec:passage}). The second is treated separately for each theorem.
+
+For Theorem~\ref{thm:A} a signed gap between the unstable branch and the stable curve of the cycle is shown to decrease through zero (Section~\ref{sec:gap}). A single simple zero does not exclude that a branch misses the cycle first and lands on it many turns later. That is excluded because above $r_*$ the branches are trapped away from the cycles, and below $r_*$ they are captured by $C_\pm$ (Section~\ref{sec:capture}). Section~\ref{sec:trap} constructs the trapping region and the invariant splitting. Section~\ref{sec:escape} bounds the fraction of orbits lost at each turn, conditional on any finite sequence of strips visited from a fixed starting curve, and proves Theorem~\ref{thm:C}. Sections~\ref{sec:transitive} and~\ref{sec:range} prove transitivity up to $r=24.058$ and the continuation to $r=\rtop$, which complete Theorem~\ref{thm:B}. Sections~\ref{sec:limit} and~\ref{sec:finite} prove Theorems~\ref{thm:D} and~\ref{thm:E}. Given Sections~\ref{sec:gap}--\ref{sec:escape}, these four sections can be checked largely one by one. Section~\ref{sec:range} uses Theorem~\ref{thm:transitive} at $r=24.058$ and repeats two constructions of Section~\ref{sec:transitive}, and Section~\ref{sec:limit} uses two lemmas of Section~\ref{sec:transitive}. Section~\ref{sec:kernel} describes the validated integration.
+
+\subsection{Conventions}
+Decimal numbers in inequalities are exact. Intervals such as $\iv{1.9}{2.6}$ are bounds, rounded outwards. $\Rs=\iv{24.0578}{24.0580}$ is the \emph{bracket} and $r_0=24.0579$. A first hit is a first downward crossing of $z=r-1$ after the start. Points of the section are written $(x,y)$. Constants $c,C,K>0$ may change from line to line. They never depend on $r$ in the stated range, on the graph or on the number of returns, except that the distances in the construction of a trap (Sections~\ref{sec:trap} and~\ref{sec:range}) are for a fixed $r$. In Sections~\ref{sec:escape} and~\ref{sec:limit} they may depend on the bounds of the initial density. For a slope $m$ we write
+\[\Dm=m\,\partial_x+\partial_y .\]
+
+\section{The gap between the unstable branch and the cycle}\label{sec:gap}
+\subsection{Two exact facts}
+At $C_\pm$ the characteristic polynomial is $t^3+(11+b)t^2+b(10+r)t+20b(r-1)$. By the Routh--Hurwitz criterion both equilibria are asymptotically stable if $(11+b)(10+r)>20(r-1)$, that is, for $1<r<470/19$.
+
+Let $P$ be the first return map of the section, where defined. The flux of volume through the section gives, for a return of duration $T$,
+\begin{equation}\label{eq:flux}
+\det DP=e^{-41T/3}\,\frac{\dot z_{\rm in}}{\dot z_{\rm out}}>0,
+\end{equation}
+because the divergence of the field is $-(11+b)=-41/3$ and both vertical speeds are negative.
+
+\subsection{The cycle and its stable curve}
+Near the cycle $\Gamma_+$ we use the coordinates $(s,u)$ on the section defined by
+\begin{equation}\label{eq:chart}
+(x,y)=(X_0,Y_0)+s(1,-K)+u(M_0,1),
+\end{equation}
+with $X_0=6.10838796$, $Y_0=4.79264157$, $K=0.319816595$, $M_0=0.5914$. (Here and for all constants that define a chart or a region, the double-precision number nearest to the printed decimal is meant.) Write the return in this chart as $(S,U)$, and let $\mathcal N$ be the rectangle $\abs s\le0.00075$, $\abs u\le0.00045$.
+
+\begin{proposition}[computed]\label{prop:cycle}
+The return is defined on $\mathcal N$ for all $r\in\Rs$, with duration in $\iv{0.67714}{0.67720}$, and there
+\begin{equation}\label{eq:table}
+\begin{array}{c|cc}
+&S&U\\\hline
+\partial_s&\iv{-0.00118}{0.00137}&\iv{-0.000848}{0.000848}\\
+\partial_u&\iv{-0.00261}{0.00214}&\iv{1.02774}{1.03093}\\
+\partial_r&\iv{0.07728}{0.08800}&\iv{-0.07047}{-0.06261}
+\end{array}
+\end{equation}
+At $s=u=0$, $r=r_0$ both $\abs S$ and $\abs U$ are below $3.1\cdot10^{-8}$. On $\mathcal N$, $\abs S<0.0000111$, and $U>0.00045$ on the side $u=0.00045$ while $U<-0.00045$ on the side $u=-0.00045$. For every $\abs{\bar m}\le0.001$,
+\begin{equation}\label{eq:L}
+L=\partial_uU-\bar m\,\partial_uS\in\iv{1.02774}{1.03093}.
+\end{equation}
+\end{proposition}
+
+\begin{lemma}\label{lem:graph}
+For $r\in\Rs$ the points of $\mathcal N$ whose returns stay in $\mathcal N$ for ever form a graph $u=g(s,r)$, $\abs s\le0.00075$. The function $g$ is $C^1$, with
+\[\abs{g_s}\le0.001,\qquad 1.9\le g_r\le2.6 .\]
+There is exactly one fixed point on it. It is a saddle, with multipliers in $(0,0.0001)$ and $\iv{1.02774}{1.03093}$, and lies in the box stated in Theorem~\ref{thm:A}. The \emph{signed gap} $u-g(s,r)$ of a point of $\mathcal N$ is multiplied by a number in $\iv{1.02774}{1.03093}$ at each return as long as the orbit is in $\mathcal N$.
+\end{lemma}
+\begin{proof}
+Let $g$ be a graph with Lipschitz constant at most $0.001$ in $s$. The equation $U(s,u)=g(S(s,u))$ has one solution $u$ for each $s$. Indeed, for $u_1<u_2$ let $\bar m$ be the slope of the secant of $g$ between the two values of $S$, or $0$ if they are equal. Then $\abs{\bar m}\le0.001$, and from $u_1$ to $u_2$ the left side minus the right side increases by $\int_{u_1}^{u_2}(U_u-\bar mS_u)\,du\ge1.02774\,(u_2-u_1)$. It changes sign by the two side conditions. This defines a new graph, and the operation contracts the supremum norm by $1/\inf L$. It preserves the Lipschitz bound, by the first expression in \eqref{eq:transform} below, read for difference quotients of $g$. For a differentiable $g$ the new derivatives are
+\begin{equation}\label{eq:transform}
+\frac{g_sS_s-U_s}{L},\qquad\frac{g_r+g_sS_r-U_r}{L},
+\end{equation}
+with $g_s$, $g_r$ taken at the image. By the table the bounds $\abs{g_s}\le0.001$ and $1.9\le g_r\le2.6$ reproduce themselves strictly. Start from $g=2(r-r_0)$. The first expression in \eqref{eq:transform} is a contraction as a function of the old slope, with constant at most $(\abs{S_s}+0.001\abs{S_u})/\inf L<1$, and the second is one in the old parameter derivative. On the limit graph these two operations have unique continuous fixed fields. The derivatives of the iterates differ from these fields by a contracted multiple of the previous difference plus an error that tends to zero uniformly, because the graphs converge uniformly and the fields are uniformly continuous. Hence the derivatives converge and $g$ is $C^1$.
+
+The motion on the graph contracts, since $\abs{S_s+S_ug_s}<0.0014$, so there is one fixed point. Integrating the derivative of $u\mapsto U-g(S,r)$ along a vertical segment from the graph gives the factor for the gap, and a point off the graph must leave $\mathcal N$. The transverse multiplier is the value of $L$ at the fixed point. By \eqref{eq:flux}, where the two vertical speeds are now equal, the tangent multiplier is $e^{-41T/3}$ divided by the transverse one. It is positive, and at most $e^{-41\cdot0.67714/3}/1.02774<0.0001$. The enclosure of the fixed point follows by solving the centred equation for $u$.
+\end{proof}
+The fixed point $p=p(r)$ gives the cycle $\Gamma_+$, and $\Gamma_-=\iota\Gamma_+$. Since $\Gamma_+$ crosses the section downwards once, the two are different. Uniqueness of the fixed point is asserted in $\mathcal N$ only.
+
+\subsection{The unstable branch}
+Let $W_+$ be the branch of the unstable manifold of the origin that leaves with $x>0$. Parametrise it by $w>0$ with $\dot w=\lambda w$ and write $(x,y,z)=\sum_{n\ge1}(x_n,y_n,z_n)w^n$ with $(x_1,y_1,z_1)=(1,1+\lambda/10,0)$. Substitution in \eqref{eq:lorenz} gives for $n\ge2$
+\begin{equation}\label{eq:series}
+x_n=\frac{-10\,(xz)_n}{(n-1)\lambda\,((n+1)\lambda+11)},\qquad y_n=\Bigl(1+\frac{n\lambda}{10}\Bigr)x_n,\qquad z_n=\frac{(xy)_n}{n\lambda+b},
+\end{equation}
+where $(xz)_n=\sum_{0<j<n}x_jz_{n-j}$.
+
+\begin{lemma}\label{lem:series}
+Let $\abs{r-r'}\le1$ with $r'\in\iv{24.0578}{\rtop}$ and $r$ complex. All coefficients are at most $2.5\cdot4^{1-n}$ in modulus. At $w=1$ the sum of the terms with $n>32$ is less than $2\cdot10^{-19}$ in each component, and so is its derivative in $r$ at real $r=r'$.
+\end{lemma}
+\begin{proof}
+On this disc $\re\lambda>10$ and $\abs{1+\lambda/10}<2.5$. As $\re\lambda>0$, $\abs{n\lambda+10}\le\abs{(n+1)\lambda+11}$, so the factors that multiply the convolutions in $x_n$, $y_n$ and $z_n$ have modulus at most $1/(10(n-1))$. If the bound holds below $n$, each convolution has at most $n-1$ terms of size at most $2.5^2\cdot4^{2-n}$, and $2.5^2\cdot4^{2-n}/10=2.5\cdot4^{1-n}$. The tail is at most $\frac{10}3\,4^{-32}<2\cdot10^{-19}$. Cauchy's estimate on the disc of radius $1$ gives the same bound for the derivative.
+\end{proof}
+The branch stays below the section for $0<w\le1$, so the point $w=1$ can be used to start the computation. Let $-q=-q(r)$ be the first hit of $W_+$ after $w=1$. By symmetry the other branch $W_-=\iota W_+$ first hits at $q$. Let $A=Pq$ and let $(s_A,u_A)$ be its coordinates \eqref{eq:chart}. The \emph{gap} is
+\begin{equation}\label{eq:D}
+D(r)=u_A-g(s_A,r).
+\end{equation}
+It vanishes exactly when the second hit of $W_-$ lies on the stable curve of $\Gamma_+$ in $\mathcal N$.
+
+\begin{proposition}[computed]\label{prop:gap}
+For $r\in\Rs$: $q\in\iv{2.7437}{2.7443}\times\iv{6.04797}{6.04816}$; $\abs{s_A}<0.000497$ and $\abs{u_A}<0.000056$, so $A\in\mathcal N$; and
+\begin{equation}\label{eq:Dprime}
+D'(r)=u_A'-g_ss_A'-g_r\in\iv{-2.053}{-1.348}.
+\end{equation}
+Moreover $D(24.0578)\in\iv{0.0001334}{0.0002064}$, $D(24.0580)\in\iv{-0.0002068}{-0.0001338}$, and
+\begin{equation}\label{eq:tight}
+\begin{aligned}
+1.187\cdot10^{-12}&<D(\rlo)<1.338\cdot10^{-12},\\-4.90\cdot10^{-13}&<D(\rhi)<-4.34\cdot10^{-13}.
+\end{aligned}
+\end{equation}
+\end{proposition}
+The first group of signs uses the following bound of $g$ at one point: at $s=u=0$, $r=r_0$, one return changes the gap $-g(0,r_0)$ by $U-\bar mS$ with $\abs{\bar m}\le0.001$, hence $\abs{g(0,r_0)}\le(\abs U+0.001\abs S)/(\inf L-1)<1.2\cdot10^{-6}$. For \eqref{eq:tight} let $w=P^3A$ in chart coordinates and $k=Pw-w$; all intermediate points are checked to lie in $\mathcal N$. Between $w$ and $Pw$ the gap grows by the factor $L$ and changes by $k_u-\bar mk_s$. Dividing by $L-1$ and by the three factors between $A$ and $w$,
+\begin{equation}\label{eq:refined}
+D(r)\in\frac{k_u-\iv{-0.001}{0.001}\,k_s}{(L-1)\,L^3},
+\end{equation}
+where each $L$ ranges over $\iv{1.02774}{1.03093}$ independently.
+
+\begin{proposition}\label{prop:primary}
+$D$ has exactly one zero $r_*$ in $\Rs$, it is simple, and $\rlo<r_*<\rhi$. At $r=r_*$ the branch $W_-$ tends to $\Gamma_+$ and $W_+$ to $\Gamma_-$.
+\end{proposition}
+\begin{proof}
+This is \eqref{eq:Dprime}, \eqref{eq:tight} and Lemma~\ref{lem:graph}.
+\end{proof}
+This proves the existence part of Theorem~\ref{thm:A}. That neither branch tends to $\Gamma_\pm$ for any other $r\in\Rs$, after however many turns, is proved in Proposition~\ref{prop:unique}.
+
+\section{The strips and their returns}\label{sec:returns}
+\subsection{Strips, caps and cones}
+Let $g_0$ be the $C^1$ piecewise cubic function on $\iv{-6.125}{4.875}$ with the values and slopes listed in \file{crisis/spline.h} at the $353$ points $-6.125+j/32$. It was found by fitting numerical data; the proof uses only its definition. Its derivative is Lipschitz, but $g_0''$ has small jumps at the nodes, so charts built on $g_0$ are $C^{1,1}$ and no more. Consider the points
+\begin{equation}\label{eq:strip}
+(x,y)=(g_0(y)+o,\,y),\qquad\abs o\le0.0015,\qquad-6.05\le y\le4.795 .
+\end{equation}
+Area is $dx\,dy=do\,dy$. The two ends are cut along stable curves. For this the analysis of Section~\ref{sec:gap} is repeated in a wider chart.
+
+\begin{proposition}[computed]\label{prop:caps}
+For $r\in\Rs$ the points of the \emph{wide rectangle} $\abs s\le0.002$, $\abs u\le0.005$ whose returns stay in it for ever form a $C^1$ graph $u=g(s,r)$, which extends the graph of Lemma~\ref{lem:graph}, and the signed gap is multiplied there by numbers $L$ as in Lemma~\ref{lem:graph}, with the bounds
+\[\abs S<0.000099,\qquad L\in\iv{1.019}{1.039},\qquad\abs{g_s}\le0.01,\qquad\abs g<0.00031 .\]
+Put $H_p=u-g(s,r)$ in this chart and $H_q(\zeta)=H_p(P\iota\zeta)$ for points $\zeta$ near $-q$. Then on the part of \eqref{eq:strip} with $4.791\le y\le4.795$ the function $H_p$, and on the part with $-6.05\le y\le-6.046$ the function $-H_q$, has derivative $\Dm$ greater than $0.93$ for all $m\in\iv{0.56}{1.60}$. Each is negative at the lower end of its band and positive at the upper end. Every point $\zeta$ of the upper band itself has $\abs s<0.00127$ and $\abs u<0.0048$ in the chart \eqref{eq:chart}. For $\zeta$ in the lower band the point $P\iota\zeta$ has $\abs s<0.00053$ and $\abs u<0.0048$.
+\end{proposition}
+The narrow graph is part of the wide one because points that stay in $\mathcal N$ for ever stay in the wider rectangle. The bound $1.9\le g_r\le2.6$ is needed, and proved, on the narrow graph only. The bound for $\abs g$ follows from $\abs{g(0,r_0)}<1.2\cdot10^{-6}$, from $\abs{g_r}\le2.6$ at $s=0$ and from $\abs{g_s}\le0.01$: the sum is at most $1.2\cdot10^{-6}+2.6\cdot10^{-4}+2\cdot10^{-5}$.
+
+\begin{lemma}[smoothness of the caps]\label{lem:capsmooth}
+On the wide rectangle $g$ is a $C^\infty$ function of $(s,r)$. The functions $H_p$ and $H_q$ are smooth near the cap bands, jointly in the point and $r$, and their first and second derivatives there are bounded uniformly for $r\in\Rs$.
+\end{lemma}
+\begin{proof}
+The return is smooth in the point and in $r$ on a neighbourhood of the wide rectangle. Its fixed point $p(r)$ is a saddle and depends smoothly on $r$. The stable manifold theorem, applied to the map $(\zeta,r)\mapsto(P_r\zeta,r)$ along the compact curve of fixed points, gives an $\eta_0>0$ such that the local stable manifold of $p(r)$ over $\abs{s-s_p(r)}\le\eta_0$ is a smooth graph in $(s,r)$, with bounded derivatives. Its points stay near $p(r)$ for ever, so it is the graph of $g$.
+
+Let $s_1=S(s,g(s,r),r)$ be the motion on the graph. Its derivative in $s$ is at most $0.01$ in modulus (Appendix~\ref{app:tests}). If $g$ is smooth for $\abs{s-s_p}\le a$, consider points of the graph with $\abs{s-s_p}\le50a$. Then $\abs{s_1-s_p}\le a/2$, and $u=g(s,r)$ is the solution of
+\[U(s,u,r)-g\bigl(S(s,u,r),r\bigr)=0 .\]
+The derivative of the left side in $u$ is $L\ge1.019$. By the implicit function theorem $g$ is smooth for $\abs{s-s_p}\le50a$ too, with derivatives bounded in terms of the previous bounds. Finitely many steps, the same number for all $r$, cover the wide rectangle. The statement for $H_p$ follows, and that for $H_q=H_p\circ P\circ\iota$ because $P$ is smooth near the lower band.
+\end{proof}
+These are statements about functions of the section point. The jumps of $g_0''$ do not enter.
+
+Let $\mathcal C=\mathcal C_r$ be the part of \eqref{eq:strip} between the \emph{caps}: the curve $H_p=0$ in the upper band and the curve $H_q=0$ in the lower one, that is $H_p\le0$ and $H_q\le0$ there. The upper cap lies on the stable manifold of $\Gamma_+$. The lower cap is mapped by $P$ into that of $\Gamma_-$. The strips $\mathcal C$ and $\iota\mathcal C$ are disjoint, since $x-y>0$ on $\mathcal C$.
+
+On $\mathcal C$ we use the slopes
+\begin{equation}\label{eq:cone}
+\underline m\le m\le1.60,\qquad\underline m=0.56\ \text{ if }x\ge-0.45,\qquad\underline m=0.90\ \text{ if }x\le-0.45,
+\end{equation}
+with both choices admitted at $x=-0.45$, and the same slopes on $\iota\mathcal C$, since $\iota$ preserves slopes. A \emph{cone arc} is a curve $x=x(y)$ in a strip, Lipschitz, whose slope lies in \eqref{eq:cone} almost everywhere. A \emph{full graph} is a cone arc that joins the two caps of a strip. The curves $o=$ const are full graphs. By Proposition~\ref{prop:caps} a cone arc that spans a band crosses the cap in it exactly once.
+
+\begin{proposition}[computed]\label{prop:strip}
+Let $r\in\Rs$, and consider the points \eqref{eq:strip}.
+\begin{enumerate}
+\item[(a)] \emph{Regular part.} If $y\notin(-0.8313,-0.7714)$, the first hit exists, with duration greater than $0.5$ and vertical speeds greater than $10$ in modulus at both ends. For $y\le-0.8313$ it lies in $\iota$ of the region $x-y>0$ and for $y\ge-0.7714$ in the region $x-y>0$. For every slope in \eqref{eq:cone}, $\Dm P_y>1.0102$, and the slope of the image lies in the cone \eqref{eq:cone} with a margin of at least $0.002$. In the strip in which the image lies its offset satisfies $\abs o<0.00147$.
+\item[(b)] \emph{Entrance.} All points $(g_0(y)+o,y)$ with $\abs{y+0.80134336}\le0.03$, $\abs o\le0.0015$ lie in the rectangle $\abs{x-2.4363}\le0.04$, $\abs{y+0.80134336}\le0.03$. At these points $x-y>0$, the vertical speed is below $-10$, and $0.56<g_0'(y)<1.60$. In particular this holds for the points with $-0.8313\le y\le-0.7714$. From the rectangle there is no hit up to time $3/8$. At that time, in the coordinates \eqref{eq:uv} below,
+\[\abs u<0.131,\quad\abs v<0.028,\quad8.4<z<8.46,\]
+with $u<-0.035$ on the lower edge and $u>0.035$ on the upper edge of the rectangle. The image of a vector $(m,1,0)$ with $0.56\le m\le1.60$ satisfies
+\[3.55<du<4.61,\quad\abs{dv/du}<0.2,\quad\abs{dz/du}<0.65,\]
+and the components \eqref{eq:ABC} satisfy $78<A<104$, $\abs{B/A}<0.16$, $\abs{C/A}<0.04$.
+\item[(c)] \emph{Exit.} From every point with $u=1$, $0\le z\le6.5$, $\abs v\le0.022z$ there is a first hit, with duration greater than $0.5$ and final vertical speed greater than $10$ in modulus. It has $x-y>0$ and offset $\abs o<0.00145$. For a variation $du=0$, $dv=c\,dz$, $\abs c\le0.04$, the derivative of its ordinate with respect to $z$ lies in $\iv{0.304}{0.462}$, and the slope of the image lies in the cone \eqref{eq:cone}.
+\end{enumerate}
+\end{proposition}
+
+\section{Passage near the origin}\label{sec:passage}
+\subsection{Coordinates}
+Put $a_1=1+\lambda/10$, $a_2=1-\mu/10<0$, $k=1/(a_1-a_2)$, and use
+\begin{equation}\label{eq:uv}
+x=u+v,\qquad y=a_1u+a_2v .
+\end{equation}
+Then
+\begin{equation}\label{eq:uvz}
+\dot u=\lambda u-kzx,\qquad\dot v=-\mu v+kzx,\qquad\dot z=xy-bz,\qquad xy=a_1u^2+\tfrac9{10}uv+a_2v^2,
+\end{equation}
+since $a_1+a_2=9/10$. (These $u,v$ are not the chart coordinates of Section~\ref{sec:gap}.) For a section vector $V$ let $(du,dv,dz)$ be its image under the derivative of the flow, and let
+\begin{equation}\label{eq:ABC}
+A=\dot u\,dz-\dot z\,du,\qquad B=\dot v\,dz-\dot z\,dv,\qquad C=\dot u\,dv-\dot v\,du
+\end{equation}
+be the components of the area spanned by the field and this image. With $Z_u=2a_1u+0.9v$ and $Z_v=0.9u+2a_2v$ they satisfy
+\begin{equation}\label{eq:areas}
+\begin{aligned}
+\dot A&=(\lambda-kz-b)A-kz\,B+Z_vC,\\
+\dot B&=kz\,A+(-\mu+kz-b)B-Z_uC,\\
+\dot C&=kx(A+B)-11\,C .
+\end{aligned}
+\end{equation}
+
+The passage is needed in two ranges of $r$: near $r_*$, and in Section~\ref{sec:range} up to $r=\rtop$. We treat both with the constants of Table~\ref{tab:passage}. The region is
+\begin{equation}\label{eq:region}
+\mathcal B=\{\abs u\le1,\ 0\le z\le\bar z,\ \abs v\le hz\}.
+\end{equation}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+&$24.0578\le r\le24.0580$&$24.058\le r\le\rtop$\\
+\midrule
+height $\bar z$ and slope $h$ of the region \eqref{eq:region}&$8.5$, $0.022$&$10.9$, $0.021$\\
+$\lambda$&$(10.64,10.66)$&$(10.64,10.90)$\\
+bounds for $kz$, $k\abs x$&$2.64$, $0.37$&$3.38$, $0.382$\\
+bounds for $\abs{Z_u}$, $\abs{Z_v}$&$4.31$, $1.34$&$4.40$, $1.45$\\
+bounds $-e_1v^2\le xy\le e_2u^2$&$1.27$, $2.25$&$1.30$, $2.30$\\
+exit speed $\abs{\dot u}$ at $\abs u=1$&$(7.5,11.2)$&$(6.4,10.9]$\\
+sign cone $\abs u\ge\kappa\abs v$, growth rate of $\abs u$&$0.4$, $1$&$0.6$, $1.6$\\
+vector cone $\abs{dv/du}$, $\abs{dz/du}$; growth rate of $du$&$0.2$, $0.65$; $7$&$0.25$, $0.9$; $6$\\
+area cone $\abs{B/A}$, $\abs{C/A}$; growth rate of $A$&$0.16$, $0.04$; $4.8$&$0.24$, $0.075$; $3.6$\\
+entry value of $A$&$78$&$56$\\
+\bottomrule
+\end{tabular}
+\caption{Constants for the passage at the origin. For both columns $k<0.31$ and $\mu=11+\lambda$. The inequalities among them that the proofs use are checked in exact rational arithmetic by \file{second/inequalities.py} (left) and \file{scalars.py} (right).}\label{tab:passage}
+\end{table}
+
+\begin{lemma}\label{lem:region}
+An orbit in $\mathcal B$ can leave only through $\abs u=1$. If $\abs u\ge\kappa\abs v$ and $u\ne0$ at some time, this remains true until the exit, $\abs u$ grows at least at the rate in the table, and the sign of $u$ at the exit is its present sign. An orbit that never leaves tends to the origin.
+\end{lemma}
+\begin{proof}
+Completing squares in \eqref{eq:uvz} gives the bounds for $xy$. Since $\abs v\le hz$, $\dot z\ge-e_1v^2-bz\ge-2.68z$, so $z$ stays positive. At $z=\bar z$, $\dot z\le e_2-b\bar z<0$. At $\abs v=hz>0$ the derivative of $\abs v-hz$ is at most $z\bigl(-h(\mu-2.68)+k(1+h\bar z)\bigr)<0$. Hence only $\abs u=1$ can be crossed outwards.
+
+In the sector $\abs u\ge\kappa\abs v$ the relative growth rate of $\abs u$ is at least $\lambda-kz(1+1/\kappa)$, which exceeds the stated rate, while on its boundary $\abs v$ decreases, since $\mu>kz(1+\kappa)$. This proves the second claim. An orbit that never leaves must satisfy $\abs u<\kappa\abs v$ or $u=0$ at all times. Then $\abs v$ decays at least at the rate $\mu-kz(1+\kappa)>0$, hence $u\to0$, and the third equation of \eqref{eq:uvz} gives $z\to0$.
+\end{proof}
+
+\begin{lemma}\label{lem:cones}
+In $\mathcal B$ the vector cone and the area cone of the table are forward invariant, and $du$ and $A$ grow at least at the stated relative rates. No bound on the time in $\mathcal B$ is needed. The same holds for the vector cone if the linearised equation is replaced by the averaged linearisation along the segment between two orbits in $\mathcal B$.
+\end{lemma}
+\begin{proof}
+Let $\beta_1,\beta_2$ be the bounds for $\abs{dv/du},\abs{dz/du}$ and $G,J,U_*,V_*$ those for $kz,k\abs x,\abs{Z_u},\abs{Z_v}$. The relative growth rate of $du$ is at least $\lambda-G(1+\beta_1)-J\beta_2$. On the two faces the outward derivative of $\abs{dv}$ and $\abs{dz}$ divided by $du$ is at most
+\[G-(\mu-G)\beta_1+J\beta_2,\qquad U_*+V_*\beta_1-b\beta_2,\]
+which is less than $\beta_1$ and $\beta_2$ times the growth rate. For the areas, with $\eta_1,\eta_2$ the bounds for $\abs{B/A},\abs{C/A}$,
+\[\dot A/A\ge\lambda-G-b-G\eta_1-V_*\eta_2,\]
+and on the faces the outward derivatives divided by $A$ are at most $G+(-\mu+G-b)\eta_1+U_*\eta_2$ and $J(1+\eta_1)-11\eta_2$, less than $\eta_1$ and $\eta_2$ times the growth rate. These are inequalities between numbers, checked as stated in the table. The coefficients of the averaged linearisation satisfy the same bounds because $\mathcal B$ is convex.
+\end{proof}
+Near $r_*$ the orbits enter with $z<8.46$ and leave with $z<6.5$: by $\abs{\dot u}\le\lambda\abs u+2.64\abs v$ an orbit needs more than time $0.15$ to reach $\abs u=1$, and $\dot z\le2.25-bz$.
+
+\begin{lemma}[the cut]\label{lem:cut}
+Every cone arc that crosses the entrance rectangle of Proposition~\ref{prop:strip}(b) from its lower to its upper edge contains exactly one point whose orbit does not leave $\mathcal B$. Points below it leave through $u=-1$, points above it through $u=+1$. These points form a smooth curve in the section, the \emph{cut}, which is transverse to the cone \eqref{eq:cone}. In each strip there is a function $h_r$, smooth jointly in the point and in $r$, that vanishes exactly on the cut, is negative below it and positive above it, and has $c\le\Dm h_r\le C$ near it for all slopes in the cone. Away from the cut only the lower bound of $\abs{h_r}$ and the regularity of the return are used.
+\end{lemma}
+\begin{proof}
+At the lower and upper edges $\abs u>0.035>0.4\cdot0.028$, so the exit sides are known by Lemma~\ref{lem:region}. The two sets of points that leave through $u=\pm1$ are open and disjoint, hence some point of the arc does not leave. Take two points of the arc that do not leave. Their difference at the entrance lies in the vector cone, as an integral of vectors in it. By Lemma~\ref{lem:cones} its $u$-component grows exponentially, which is impossible for two orbits that tend to the origin. The non-leaving points are the intersection with the local stable manifold of the origin, continued backwards for a bounded time: all these orbits enter any given neighbourhood of the origin after a bounded time, by the uniform decay in Lemma~\ref{lem:region}. The stable manifold depends smoothly on the point and on $r$. A vector tangent to it decays eventually, so it is not in the vector cone. This gives transversality, and compactness the uniform bounds.
+\end{proof}
+
+\begin{lemma}[expansion through a passage]\label{lem:expansion}
+Let $r\in\Rs$, let $\zeta$ be a point of the entrance band not on the cut, and let $m$ be a slope in the cone. Then $\Dm P_y(\zeta)>78\cdot0.304/11.2>2.11$, the image slope lies in the cone, the image lies in the strip $\iota\mathcal C$ extended beyond its ends if $\zeta$ is to the left of the cut (smaller $y$) and in the extended strip $\mathcal C$ if it is to the right, with $\abs o<0.00145$, and the duration exceeds $0.5$.
+\end{lemma}
+\begin{proof}
+At the exit face $u=1$ project the image vector along the field to $du=0$. Then $dz=A/\dot u$ and $dv=C/\dot u$, so $\abs{dv/dz}\le0.04$ and $dz>78/11.2$. Proposition~\ref{prop:strip}(c) gives the claim. At $u=-1$ apply $\iota$: $A$ and $\dot u$ both change sign with the reflection, $dv/dz=-C/A$ in the reflected coordinates, and the reflected section vector is the negative of the one in part (c). Reflecting back restores a positive derivative of $y$.
+\end{proof}
+
+We call the two one-sided limits at the cut its \emph{banks}. Orbits close to the cut follow an unstable branch after the passage, so
+\begin{equation}\label{eq:tips}
+P\zeta\to q\ \text{ as }\zeta\to\text{cut from the left},\qquad P\zeta\to-q\ \text{ from the right}.
+\end{equation}
+On $\mathcal C$ the left piece is mapped into the extended strip that contains $\iota\mathcal C$, and the right piece into the one that contains $\mathcal C$. For $r<r_*$ the images of points very close to the cut lie beyond a cap, outside the strips. The cut points themselves have no image. They only supply the two limits \eqref{eq:tips}.
+
+\subsection{Long passages}
+The next lemma makes precise that only orbits near the stable and unstable manifolds stay long.
+
+\begin{lemma}\label{lem:long}
+The origin is the only orbit in $\mathcal B$ that is defined for all times $t\in\R$. A point of $\mathcal B$ whose backward orbit stays in $\mathcal B$ lies on the unstable manifold of the origin. For a sequence of passages through $\mathcal B$ whose durations tend to infinity, the points of the section at which these flights start accumulate only on the cut, the exit points only on the two unstable branches, and points at times far from both ends tend to the origin.
+\end{lemma}
+\begin{proof}
+On a backward orbit in $\mathcal B$ the condition $\abs u<\kappa\abs v$ at one time persists backwards by Lemma~\ref{lem:region}, and $\abs v$ would grow exponentially, a contradiction. So $\abs u\ge\kappa\abs v$ along it, or $v=u=0$, and $u$, $v$ decay backwards. The bounded backward solution of $\dot z=xy-bz$ is then the integral of $e^{-bt}xy$ over the past and tends to zero. If the orbit also stays forward, $u=0$ and hence it is the origin. The rest follows by compactness: any limit of the middle points is a full orbit in $\mathcal B$. The unstable branches lie in $\mathcal B$ near the origin, since $z\sim a_1u^2/(2\lambda+b)$ and $v/(zu)\to k/(3\lambda+\mu)$ along them by \eqref{eq:uvz}.
+\end{proof}
+
+\begin{lemma}[one-sided regularity at the cut]\label{lem:holder}
+There are $\rho>0$ and $C$ such that for all $r\in\Rs$ and all slopes in the cone the functions
+\begin{equation}\label{eq:W}
+\abs{h_r}^{1-\alpha(r)}\Dm P\qquad\text{and}\qquad\text{the image slope }\ \Dm P_x/\Dm P_y
+\end{equation}
+extend from each side of the cut to H\"older continuous functions of the section point, with exponent $\rho$ and norm at most $C$, up to and including the bank. The $y$-component of the first is at least $1/C$. In coordinates in which the cut is fixed, these functions depend continuously on $r$, uniformly up to the bank. The duration $T_r$ of the return satisfies $T_r>0.5$, is continuous in the point and in $r$ off the cut, and
+\begin{equation}\label{eq:roof}
+T_r=-\lambda(r)^{-1}\log\abs{h_r}+O(1),\qquad\text{so that}\qquad T_r\le C(1+\abs{\log\abs{h_r}}).
+\end{equation}
+\end{lemma}
+The last statement claims no uniform continuity of $T_r$ in $r$ near the cut, and there is none: for two different values of $r$ the difference of the durations is unbounded, because $\lambda(r)$ changes.
+\begin{proof}
+\emph{Uniform charts.} The local stable and unstable manifolds of the origin depend smoothly on $(\zeta,r)$, as one sees by adding the equation $\dot r=0$. Since $\Rs$ is compact there are a neighbourhood of the origin, independent of $r$, and coordinates $(u,\mathbf s)\in\R\times\R^2$ in it, with derivatives up to any fixed order bounded uniformly in $r$ and tangent at $0$ to the eigenvectors, in which
+\begin{equation}\label{eq:straight}
+\dot u=(\lambda+f)u,\qquad\dot{\mathbf s}=\bigl(\diag(-b,-\mu)+G\bigr)\mathbf s,\qquad\abs f+\norm G\le K(\abs u+\abs{\mathbf s}),
+\end{equation}
+with $K$ independent of $r$. Choose the neighbourhood so small that $K(\abs u+\abs{\mathbf s})$ is less than a tenth of each of $b$, $\lambda-b$, $\mu-b$. Then $K$, all rates below and the transversality of the exit face are uniform for $r\in\Rs$. 
+
+\emph{Entrance and exit.} The cut is compact, and by Lemma~\ref{lem:region} its orbits decay uniformly. So there is a fixed time $t_{\rm e}$, the same for all $r\in\Rs$, at which all cut orbits are in the chart and as close to the origin as we like. For points close to the cut we begin the passage at this fixed time after the section, and call it $t=0$. Then $(u(0),\mathbf s(0))$ is a smooth function of the section point and $r$. Since $u=0$ is the stable manifold, $u(0)$ vanishes simply on the cut, and $u(0)/h_r$ is smooth and nonzero. The passage ends, at $t=S$, when $\abs u=u_0$, a fixed small number. This exit is transverse, and the flight from there to the next hit has bounded duration and is uniformly smooth, because near the cut it follows an unstable branch. Points at a fixed distance from the cut need no discussion.
+
+\emph{Integrable perturbation.} During the passage \eqref{eq:straight} gives $\abs{\mathbf s(t)}\le Ce^{-c_0t}$ and $\abs{u(t)}\le Ce^{-c_0(S-t)}$. So the integral of $\abs f+\norm G$ over the passage is bounded, $\abs{u(0)}e^{\lambda S}$ lies between positive constants, and \eqref{eq:roof} follows. Let $\omega$ be $e^{-(\lambda-b)t}$ times an area in these coordinates, that is, times a solution of the exterior square of the linearised equation. Then
+\begin{equation}\label{eq:normalised}
+\dot\omega=(\Delta+R(t))\,\omega,\qquad\Delta=\diag\bigl(0,-(\mu-b),-(\lambda+\mu)\bigr),\qquad\norm{R(t)}\le K'(\abs{u(t)}+\abs{\mathbf s(t)}).
+\end{equation}
+Let $\mathsf V(t,t')$, $t\ge t'$, be its \emph{forward} evolution from time $t'$ to time $t$. It satisfies $\norm{\mathsf V(t,t')}\le\exp\int\norm R\le C$. All comparisons below are made with these bounded matrices. The inverse matrices, which grow exponentially, are not used. Let $\Pi$ be the projection to the first component, so that $\Delta\Pi=\Pi\Delta=0$.
+
+\emph{The leading component, from both sides.} Now let $\omega$ belong to the area spanned by the field and the image of a cone vector, and let $\omega_1$ be its first component. By Lemma~\ref{lem:cones} the ratios $B/A$ and $C/A$ of the components \eqref{eq:ABC} stay bounded during the whole passage. The chart is tangent at $0$ to the eigenvectors, and $A$ is the component on the plane of the eigenvalues $\lambda$ and $-b$. So in a sufficiently small chart the other two components of $\omega$ are bounded by $C\abs{\omega_1}$ at every time of the passage. The first component of \eqref{eq:normalised} then gives $\abs{(\log\abs{\omega_1})'}\le C\norm{R(t)}$. After integration, $\omega_1$ is multiplied over the passage by a number between two positive constants. The bounded flights before and after the passage are transverse and change this by bounded factors.
+
+\emph{Limit at the bank, with a power error.} Divide a passage of duration $S$ into a first and a last piece of length $d=\epsilon S$, $0<\epsilon<1/3$, and a middle:
+\[\mathsf V(S,0)=\mathsf V(S,S-d)\,\mathsf V(S-d,d)\,\mathsf V(d,0).\]
+By variation of constants the middle factor is $\Pi+O(e^{-c_2d})$, because $\norm R$ integrates to $O(e^{-c_0d})$ there and the middle is longer than $d$.
+
+On the first piece compare with the orbit of a point of the cut. Choose coordinates in the section, smooth also in $r$, in which the cut is a straight line, and take the point of the cut with the same coordinate along this line as the given point. At $t=0$ all coordinates of the two orbits differ by $O(\abs{h_r})=O(e^{-\lambda S})$, uniformly. On the last piece compare with the unstable branch that crosses $\abs u=u_0$ at the same time. The differences of the coordinates at the start of the first piece, and at the end of the last one, are $O(e^{-c_0S})$. Within the length $d$ they stay below $Ce^{-c_0S+K_1d}$ with a uniform $K_1$. If $\mathsf V$ and $\mathsf V_0$ are the evolutions along two such orbits, with the matrices $R$ and $R_0$, Duhamel's formula
+\[\mathsf V(t,t')-\mathsf V_0(t,t')=\int_{t'}^t\mathsf V(t,\tau)\,\bigl(R(\tau)-R_0(\tau)\bigr)\,\mathsf V_0(\tau,t')\,d\tau\]
+and the bounds for the forward evolutions show that they differ by at most $C\,d\,e^{-c_0S+K_1d}$. Fix $\epsilon$ with $K_1\epsilon<c_0/2$. Then this is at most $Ce^{-c_0S/3}$.
+
+It remains to pass to the limit $d\to\infty$ along the two fixed orbits. On the cut orbit
+\[\partial_d\bigl[\Pi\,\mathsf V_0(d,0)\bigr]=\Pi\bigl(\Delta+R_0(d)\bigr)\mathsf V_0(d,0)=\Pi R_0(d)\,\mathsf V_0(d,0)=O(e^{-c_0d}).\]
+On the unstable branch count the time from the exit, so that the last factor is the forward evolution $\mathsf V_0(0,-d)$. Then
+\[\partial_d\bigl[\mathsf V_0(0,-d)\,\Pi\bigr]=\mathsf V_0(0,-d)\bigl(\Delta+R_0(-d)\bigr)\Pi=\mathsf V_0(0,-d)\,R_0(-d)\,\Pi=O(e^{-c_0d}).\]
+Both products converge exponentially. Hence $\mathsf V(S,0)$ has a limit at the bank, with error $O(e^{-c_3S})=O(\abs{h_r}^{\rho_0})$. The same division shows that $\int_0^Sf\,dt$ has a limit with an error of this kind. From $\dot u=(\lambda+f)u$,
+\[\abs{h_r}\,e^{\lambda S}=\frac{\abs{h_r}}{\abs{u(0)}}\,u_0\,\exp\Bigl(-\int_0^Sf\,dt\Bigr).\]
+Taking the power $1-\alpha=(\lambda-b)/\lambda$ shows that $\abs{h_r}^{1-\alpha}e^{(\lambda-b)S}$ has a positive limit with power error.
+
+At the next section the vector $\Dm P$ is recovered from the area spanned by it and the field through a bounded linear map, since the crossing is transverse; no derivative of the duration appears. So the functions \eqref{eq:W} have limits at the bank with error $C\abs{h_r}^{\rho_0}$. The $y$-component of the first is bounded below, because $\omega_1$ is bounded below in the sense just proved and the exit derivative in Proposition~\ref{prop:strip}(c) is at least $0.304$.
+
+\emph{From a power error to H\"older continuity.} Inside a bank the first derivatives of \eqref{eq:W} with respect to the point are at most $C\abs{h_r}^{-K_2}$. This follows from the first and second variational equations on a compact set, the bound for $S$ and transversality, with $K_2$ uniform in $r$. Flatten the cut and compare two points at distance $a$. Put $\eta=a^{1/(K_2+1)}$. If both have $\abs{h_r}\ge\eta$ up to a constant factor, the derivative bound gives a difference of at most $Ca\,\eta^{-K_2}=C\eta$. Otherwise both have $\abs{h_r}\le C\eta$. Compare each with the point above its own projection to the bank, at height $\eta$: the two errors are $O(\eta^{\rho_0})$, and the difference at height $\eta$ is $O(\eta)$. This gives the exponent $\rho=\min(1,\rho_0)/(K_2+1)$. For points that approach the bank one obtains continuity of the limit itself. The constants $\rho_0$, $K_2$ and $C$ can be chosen for all $r\in\Rs$ at once, because the spectral gaps, the size of the chart, the durations outside it and the derivatives of the flow are uniform there. In flattened coordinates the functions \eqref{eq:W} are continuous in $r$ at each fixed positive height, and the uniform H\"older bound carries this to height zero. The dependence on $m$ is affine for the first function and, by the lower bound, smooth for the second.
+\end{proof}
+
+\begin{lemma}\label{lem:slopes}
+Let $m_1$, $m_2$ be admissible slopes at points $\zeta_1$, $\zeta_2$ of a strip on the same side of the cut, and $m_1'$, $m_2'$ the slopes of the images. Then
+\[\abs{m_1'-m_2'}\le0.011\,\abs{m_1-m_2}+C\abs{\zeta_1-\zeta_2}^{\rho}.\]
+\end{lemma}
+\begin{proof}
+At one point the image slope is a quotient of affine functions of $m$ with derivative $\det DP/(\Dm P_y)^2$. By \eqref{eq:flux}, the duration $T>1/2$ and speeds less than $100$ at the start and greater than $10$ at the end, $\det DP<10e^{-41/6}<0.011$, and $\Dm P_y>1$. For two points with the same lower bound $\underline m$ go through $(\zeta_2,m_1)$ and use Lemma~\ref{lem:holder} near the cut and smoothness elsewhere. If the two points lie on different sides of $x=-0.45$, one of the two slopes is admissible for the larger of the two cones; compare first at the point with the larger cone, where both slopes are admissible, and then between the points with the slope that is admissible at both, which is a comparison in a compact regular region.
+\end{proof}
+
+\section{Orbits that miss the cycle}\label{sec:capture}
+\subsection{Overshoot}
+If a hit lies just beyond a cap, the orbit is carried away from the cycle and then into the steady state. We must exclude that it meets the stable manifold of a cycle later.
+
+Put $a_0=\sqrt{b(r_0-1)}$, $Q=a_0-Y_0$, $H_0=(a_0-X_0)/Q$, $c_0=0.065/Q$, and for a downward hit $(x,y)$ near $C_+$ write
+\begin{equation}\label{eq:corridor}
+a-y=Q(1-t),\qquad\frac{a-x}{a-y}=H_0-c_0t+e .
+\end{equation}
+So $t$ increases from about $0$ at the cycle to $1$ at $C_+$. The \emph{corridor} is $0.0015\le t<1$, $\abs e\le E(t)=0.00007+0.011t$. A flight that starts in it can be written $(x,y,z)=(a,a,r-1)+\varrho(X,Y,Z)$ with $\varrho=a-y$, so that
+\begin{equation}\label{eq:scaled}
+\dot X=10(Y-X),\qquad\dot Y=X-Y-(a+\varrho X)Z,\qquad\dot Z=a(X+Y)+\varrho XY-bZ,
+\end{equation}
+starting at $(X,Y,Z)=(-(H_0-c_0t+e),-1,0)$. This is regular down to $\varrho=0$.
+
+\begin{proposition}[computed]\label{prop:sink}
+For $r\in\Rs$ and every start in the corridor, including the limiting case $t=1$ of \eqref{eq:scaled}, the next hit has $\varrho'=\varrho(1-d)$ with
+\[0.002\,t<d<0.08\,t,\qquad\abs{e'}<E(t)\le E(t'),\]
+where $t'=t+(1-t)d$, and the duration lies in $\iv{0.5}{0.9}$. All points with $0.0048\le u\le0.0057$, $\abs s\le0.000099$ of the chart \eqref{eq:chart} lie in the corridor, with $0.00155<t<0.00189$ and $\abs e<0.000051$.
+\end{proposition}
+
+\begin{lemma}\label{lem:capture}
+Let $r\in\Rs$. A point of the extended strip \eqref{eq:strip} beyond a cap, that is with $H_p>0$ or $H_q>0$ in the bands of Proposition~\ref{prop:caps}, has an orbit that tends to $C_+$ or $C_-$ without crossing a strip again. If its depth beyond the cap is $\xi>0$, it reaches a fixed neighbourhood of the equilibrium after a time at most $C(1+\abs{\log\xi})$.
+\end{lemma}
+\begin{proof}
+By symmetry and after at most one more turn, the orbit has a hit in the wide rectangle with gap $H_p=\xi'>0$, $\xi'\ge c\,\xi$, and $\abs u<0.0048$. For a point beyond the upper cap this is the point itself, and for a point beyond the lower cap the next hit, by the last two statements of Proposition~\ref{prop:caps}. In the wide chart the gap is multiplied by a number in $\iv{1.019}{1.039}$ at each turn. Consider the first hit with $u\ge0.0048$. Before it, $u\ge-0.00031$ and $u<0.0048$, so the preceding gap was at most $0.00511$ and the present $u$ is at most $1.039\cdot0.00511+0.00031<0.0057$; also $\abs s\le0.000099$, since it is a return. By Proposition~\ref{prop:sink} the point is in the corridor, all later hits are, $t$ increases to $1$ and $\varrho$ decreases to $0$ geometrically. The whole flight shrinks with $\varrho$, so the orbit tends to $C_+$.
+
+No hit after the loss lies in $\mathcal S_r$. All these hits have $x-y>0$, so only $\mathcal C$ is in question. Before the corridor $u>g>-0.00031$ and $\abs s\le0.002$, so the ordinate $Y_0-Ks+u$ exceeds $4.791$. There $\mathcal C$ has $H_p\le0$, while the hit has $H_p>0$. In the corridor $y=a-Q(1-t)$ with $t\ge0.0015$, and for all $r\in\Rs$ this exceeds $4.795$, the upper end of the strip (the numbers are in \file{scalars.py}, \file{cycle}).
+
+The first stage takes at most $C(1+\abs{\log\xi})$ turns of bounded duration and the second a bounded time.
+\end{proof}
+
+In particular, for $r<r_*$, where $D(r)>0$ by \eqref{eq:Dprime}, both unstable branches of the origin tend to $C_\pm$. Indeed the lemma applies to the hit $-q$: its ordinate is in the lower band by Proposition~\ref{prop:gap}, its offset is at most $0.00145$ by Proposition~\ref{prop:strip}(c), and $H_q(-q)=H_p(A)=D>0$. The other branch is its image under $\iota$.
+
+\section{The trapping region and the splitting}\label{sec:trap}
+\subsection{A general trap}
+In this section $\mathcal S$ is a compact subset of the section, symmetric under $\iota$, of one of two kinds: for $r_*<r\le24.058$ the shortened strips defined next, and for $24.058\le r\le\rtop$ the strips of Section~\ref{sec:range}. We use the following properties, denoted (T).
+\begin{enumerate}
+\item[(T1)] $\mathcal S$ is contained in a union of two disjoint extended strips on which the vertical speed is bounded away from zero. Every point of $\mathcal S$ not on the cut has a first hit in the interior of $\mathcal S$, at a distance from its boundary that is bounded below, and the points $\pm q$ lie in the interior of $\mathcal S$.
+\item[(T2)] The flights are of the kinds described in Sections~\ref{sec:returns} and~\ref{sec:passage}: those from outside the entrance band have bounded duration and are uniformly regular, and those from the entrance band pass through a region $\mathcal B$ with the properties of Lemmas~\ref{lem:region}--\ref{lem:long}. (The bounds are for the given value of $r$. The distance in (T1) tends to zero as $r\downarrow r_*$.)
+\item[(T3)] $\Dm P_y\ge\Lambda_0>1$ for all slopes in a cone field with closed graph and bounded slopes, which $DP$ maps into itself, and $\det DP/(\Dm P_y)^2\le q_0<1$.
+\end{enumerate}
+
+\begin{lemma}\label{lem:shortened}
+Let $r_*<r\le24.058$. For all sufficiently small $\eps>0$ (depending on $r$) the set $\mathcal S=\mathcal C^\eps\cup\iota\mathcal C^\eps$, where $\mathcal C^\eps$ is the part of $\mathcal C$ with $-H_p\ge\eps$ in the upper band and $-\frac12H_q\ge\eps$ in the lower band, has the properties (T).
+\end{lemma}
+\begin{proof}
+Use the inward functions $-H_p$ and $-\frac12H_q$. A point near the upper cap maps to a point near the upper cap, and its inward value is multiplied by at least $1.019$. A point near the lower cap maps to a point near the upper cap of the reflected strip, with inward value $-H_p=-H_q$, twice the previous inward value. The tip $-q$ of $\mathcal C$ has inward value $-D(r)/2>0$ by the definition of $H_q$ and $D$; it is in the lower band by Proposition~\ref{prop:gap}. Take $\eps<\abs{D(r)}/2$. Follow the image of a curve $o=$ const from the cut outwards. Its first point is $\mp q$, whose inward value exceeds $\eps$. The ordinate and, in the bands, the inward function from the near cap increase along the image by the slope conditions, until the image comes near the opposite cap, where the first two sentences apply. The offset has a strict margin throughout. By compactness the distance to the boundary is bounded below. Properties (T2) and (T3), with $\Lambda_0=1.0102$ and $q_0=0.011$, are Propositions~\ref{prop:strip} and Lemmas~\ref{lem:region}--\ref{lem:expansion} and~\ref{lem:slopes}.
+\end{proof}
+
+\begin{proposition}\label{prop:trap}
+Assume \textup{(T)}. Let $K$ be the union of $\{0\}$, the closed flight pieces from points of $\mathcal S$ to their first hits, the forward orbits of the cut points of $\mathcal S$, and the unstable branches of the origin up to $\pm q$. There is a bounded open set $U\supset K$, invariant under $\iota$, with
+\begin{equation}\label{eq:strict}
+\varphi_t(\overline U)\subset U\qquad\text{for every }t>0,
+\end{equation}
+such that the maximal invariant set $\Lambda=\bigcap_{t\ge0}\varphi_t(U)$ is contained in $K$. It contains the origin and both unstable branches. The equilibria $C_\pm$ are not in $\overline U$. If $r\in\Rs$, no orbit in $U$ tends to $\Gamma_+$ or $\Gamma_-$.
+\end{proposition}
+\begin{proof}
+\emph{$K$ is compact and positively invariant.} A sequence of points on flights has either a subsequence at bounded time from one of the ends, or converges to the origin by Lemma~\ref{lem:long}. The limits of the bounded pieces lie on flights, cut orbits or unstable branches. Positive invariance is clear from (T1).
+
+\emph{Uniform approach.} Every orbit in $K$ either hits the interior of $\mathcal S$ later or tends to the origin. Let $\mathcal O$ be a small product box at the origin, $\abs u\le u_0$, $\abs{\mathbf s}\le s_0$, in coordinates that straighten the stable and unstable manifolds. In it $\abs{\mathbf s}$ decays at a fixed exponential rate and $\abs u$ grows at one, so an orbit that enters $\mathcal O$ stays for ever or leaves through $\abs u=u_0$. If $s_0$ is small, the exit is in a small tube around the unstable branch, and the orbit follows the branch for a bounded time up to a hit in the interior of $\mathcal S$ near $\pm q$. After such a hit it is in $K$.
+
+Let $V$ be any neighbourhood of $K$. By continuous dependence up to a transverse interior hit, or up to the entry into $\mathcal O$, there is a neighbourhood $V'$ of $K$ whose points stay in $V$ for all $t\ge0$; here $\mathcal O$ and the tubes are chosen inside $V$. Let $B\subset V'$ be a compact neighbourhood of $K$. By a finite cover the time from $B$ to the first interior hit or to $\mathcal O$ is bounded. Now let $V''$ be another neighbourhood of $K$. An orbit whose stay in $\mathcal O$ is shorter than some $t_2$ is in $K$ after a bounded time. If the stay is longer than $t_2$, then after time $t_2$ the stable coordinates are so small that the rest of the stay, and the flight after it up to the hit, are in $V''$. So there is a time after which all points of $B$ are in $V''$ for ever. In particular $\varphi_t(B)\subset\inter B$ for all $t\ge t_0$.
+
+\emph{Strict trapping for all positive times.} Let $F=\bigcup_{0\le t\le t_0}\varphi_t(B)$. It is compact and $\varphi_t(F)\subset F$ for $t\ge0$. Fix $T>t_0$; then $\varphi_T(F)\subset\inter F$. Choose a bounded open $V_0\supset F$ with $\varphi_T(\overline{V_0})\subset\inter F$, and put
+\begin{equation}\label{eq:lyap}
+\mathcal L(\zeta)=\int_0^T\dist(\varphi_s\zeta,F)\,ds,\qquad\zeta\in\overline{V_0}.
+\end{equation}
+$\mathcal L$ is continuous. It vanishes exactly on $F$. Its derivative along the flow is $\dist(\varphi_T\zeta,F)-\dist(\zeta,F)=-\dist(\zeta,F)$. Let $0<\ell_0<\min_{\partial V_0}\mathcal L$ and
+\[U=\{\zeta\in V_0:\mathcal L(\zeta)<\ell_0\}.\]
+Then $\overline U\subset V_0$. As long as an orbit from $\overline U$ is in $V_0$, $\mathcal L$ does not increase, so it cannot reach $\partial V_0$. A point with $\mathcal L=\ell_0>0$ is not in $F$, and $\mathcal L$ decreases strictly there. Hence \eqref{eq:strict}. All sets can be taken invariant under $\iota$, because $K$ is.
+
+\emph{The maximal invariant set.} A complete orbit in $\overline U$ lies in $\inter F$, since each of its points is $\varphi_T$ of a point of $\overline U$. By going further back and the uniform approach, applied to $B$, it lies in every neighbourhood of $K$, so $\Lambda\subset K$. The origin and its unstable branches are in $K$ with their complete orbits, hence in $\Lambda$.
+
+\emph{Equilibria and cycles.} An equilibrium other than the origin is not on a flight piece, since these end transversally at hits. As it is a complete orbit and not in $K$, it is not in $\overline U$. For $r_*<r\le24.058$ and the shortened strips the cycles have a hit on a cap, which is not in $\mathcal S$. At $r=24.058$ the strips of Section~\ref{sec:range} do not contain that hit either, by \eqref{eq:cycleout}. But all hits of orbits in $K$ are in $\mathcal S$. So $\Gamma_\pm\not\subset K$, hence $\Gamma_\pm\cap\Lambda=\emptyset$, and the $\omega$-limit set of an orbit in $U$ is contained in $\Lambda$.
+\end{proof}
+
+\begin{proposition}\label{prop:unique}
+For $r\in\Rs$, $r\ne r_*$, no branch of the unstable manifold of the origin tends to $\Gamma_+$ or $\Gamma_-$.
+\end{proposition}
+\begin{proof}
+For $r<r_*$ both branches tend to $C_\pm$ by Lemma~\ref{lem:capture}. For $r>r_*$ they lie in $\Lambda$ by Proposition~\ref{prop:trap}.
+\end{proof}
+Together with Proposition~\ref{prop:primary} this proves Theorem~\ref{thm:A}.
+
+\subsection{Singular hyperbolicity}
+A compact invariant set $\Lambda$ is \emph{singular hyperbolic} if its equilibria are hyperbolic and there are a continuous invariant splitting $E^s\oplus E^{cu}$ of the tangent spaces over $\Lambda$, with $\dim E^s=1$, $\dim E^{cu}=2$, and constants $C,\nu>0$ such that for all $t\ge0$
+\begin{equation}\label{eq:sh}
+\norm{D\varphi_t|_{E^s}}\le Ce^{-\nu t},\qquad\norm{D\varphi_t|_{E^s}}\,\norm{(D\varphi_t|_{E^{cu}})^{-1}}\le Ce^{-\nu t},\qquad\abs{\det D\varphi_t|_{E^{cu}}}\ge C^{-1}e^{\nu t}.
+\end{equation}
+
+\begin{theorem}\label{thm:sh}
+Under \textup{(T)} the set $\Lambda$ of Proposition~\ref{prop:trap} is singular hyperbolic, and the origin is its only equilibrium.
+\end{theorem}
+\begin{proof}
+\emph{The plane.} Consider a complete orbit in $\Lambda$, not the origin. At a hit with infinitely many earlier hits take the intersection of the images of the cones at the earlier hits. By (T3) and the closedness of the cone field it is a single slope: the images are nested and their diameters shrink at least like $q_0^n$. Let $E^{cu}$ be the span of the field and this direction, and continue it by $D\varphi_t$. If the past of the orbit has no hit, or a first one, the orbit comes from the origin by Lemma~\ref{lem:long}. Then take the limit of planes in the area cone that are given further and further in the past. The limit exists and does not depend on the choice: the ratios $B/A$, $C/A$ in \eqref{eq:areas} contract in a small neighbourhood of the origin, because the coefficient matrix is diagonal there up to a small perturbation, with a gap. These planes contain the field, since they are also limits of the planes along long passages from points near the cut. At the first hit such a plane meets the section in a direction of the closed cone. Closed cones that are mapped into each other are enough for the argument with nested images, also where the width of the cone jumps. At the origin let $E^{cu}$ be the plane of the eigenvalues $\lambda$ and $-b$. The planes are invariant.
+
+They are continuous. If $\zeta_j\to\zeta$ and $\zeta$ has infinitely many past hits, then any finite number of them persist for $\zeta_j$, because hits are transverse and in the interior of $\mathcal S$, and the image cones after $n$ returns have small diameter. If the past of $\zeta$ tends to the origin, then the past of $\zeta_j$ contains arbitrarily long stays in $\mathcal B$, or tends to the origin too, and the contraction of the ratios during such a stay gives the same limit. If $\zeta_j$ tends to the origin, the plane at $\zeta_j$ is the image of a plane in the area cone after a time that tends to infinity in the neighbourhood where the equation is nearly diagonal, so it tends to the plane at the origin.
+
+\emph{Areas grow.} Over a complete flight of duration $T_i$ the area on $E^{cu}$ is multiplied by $d_i=\Dm P_y$ times the ratio of $\abs{X\wedge(m,1,0)}$ at the two hits, $X$ being the field. These ratios telescope and stay between positive constants. We have $d_i\ge\Lambda_0$, and $d_i\ge ce^{(\lambda-b)T_i}$ by the factorisation in the proof of Lemma~\ref{lem:holder}. Splitting at a large fixed duration gives one $\nu>0$ with $d_i\ge e^{\nu T_i}$ for all flights. 
+For incomplete pieces consider an arbitrary subinterval, of length $t$, of a passage through $\mathcal B$. The integrals of the perturbations in \eqref{eq:straight} and \eqref{eq:normalised} over it are at most those over the whole passage, which are bounded. Hence the area on $E^{cu}$ is multiplied by at least $ce^{(\lambda-b)t}$, by the estimate of the leading component in the proof of Lemma~\ref{lem:holder}, and $\norm{D\varphi_t}\le Ce^{\lambda t}$. (That part of the proof uses only the coordinates \eqref{eq:straight} for the given $r$ and the cones of Lemma~\ref{lem:cones}, so it applies in the whole range.) The same holds on half orbits that come from the origin or tend to it, and the pieces outside a neighbourhood of the origin have bounded duration. So an incomplete piece at either end contributes a factor at least $ce^{\nu t}$, and $\mathcal A_t:=\abs{\det D\varphi_t|_{E^{cu}}}\ge ce^{\nu t}$.
+
+\emph{Domination.} In the frames $(X,(m,1,0))$ the derivative over a flight is triangular with diagonal $(1,d_i)$ and an off-diagonal entry $\tau_i$ with $\abs{\tau_i}\le Ce^{\lambda T_i}$, hence $\abs{\tau_i}/d_i\le Ce^{bT_i}$. In the product of $n$ such matrices divided by $\prod d_i$ the entries are at most $1$ and
+\[\sum_i\frac{\abs{\tau_i}}{d_i}\prod_{j>i}\frac1{d_j}\le C\sum_ie^{bT_i}\Lambda_0^{-(n-i)}\le Ce^{bt}.\]
+For an incomplete piece of length $t$ the quotient of the norm and the area is at most $Ce^{\lambda t}/(ce^{(\lambda-b)t})=C'e^{bt}$ by the preceding paragraph. So $\norm{D\varphi_t|_{E^{cu}}}/\mathcal A_t\le Ce^{bt}$, which bounds the norm of the inverse on the two-dimensional plane. The quotient of the tangent space by $E^{cu}$ is contracted by $e^{-41t/3}/\mathcal A_t$, since the total volume contracts by $e^{-41t/3}$. The product of the two is at most $Ce^{-(11+\nu)t}$.
+
+\emph{The line.} Fix a large time $t_1$ and write $D\varphi_{t_1}$ with respect to $E^{cu}\oplus(E^{cu})^\perp$ as $\begin{pmatrix}\mathsf A&\mathsf B\\0&\mathsf D\end{pmatrix}$. A line field that is a graph over $(E^{cu})^\perp$ with values $\ell$ in $E^{cu}$ is pulled back to the graph of $\mathsf A^{-1}(\ell\circ\varphi_{t_1}\,\mathsf D-\mathsf B)$. This is a contraction on continuous bounded fields. Its fixed point is a continuous line field $E^s$, invariant for all times by uniqueness. The angles between $E^s$ and $E^{cu}$ are bounded below, so $E^s$ is contracted like the quotient. This gives \eqref{eq:sh}. At the origin $E^s$ is the eigenline of $-\mu$.
+\end{proof}
+At this point we know that above $r_*$ there is an attracting set that is singular hyperbolic. That it is a single attractor is shown in Sections~\ref{sec:transitive} and~\ref{sec:range}.
+
+\section{Escape below the threshold}\label{sec:escape}
+Let $r\in\Rs$ with $r<r_*$ and $\delta=r_*-r$. Then $D(r)$ lies between two positive multiples of $\delta$. We follow the full graphs of Section~\ref{sec:returns} under $P$.
+
+\subsection{One turn}
+A full graph $\mathcal G$ in $\mathcal C$ or $\iota\mathcal C$ has a projected length between $10.8$ and $10.9$ and meets the cut once, at a distance of more than $5$ from both ends. Consider the piece to the right of the cut. Its image is a cone arc with increasing $y$ that starts at $-q$. Because $D(r)>0$ this point is \emph{outside} $\mathcal C$, beyond the lower cap, at an inward distance $-D/2$. The other end of the piece, on the upper cap (or, for a graph in $\iota\mathcal C$, on the cap of $\iota\mathcal C$ that is mapped into the upper cap of $\mathcal C$), goes to the upper cap of $\mathcal C$. Along the image the cap functions are monotone in the bands. So exactly one interval of $\mathcal G$, adjacent to the cut, is mapped outside $\mathcal C$, and the rest is mapped \emph{onto a full graph} of $\mathcal C$. The piece to the left of the cut behaves in the same way, with $\iota\mathcal C$, the point $q$ and the lower end of $\iota\mathcal C$. We call the end of a strip that belongs to the stable curve of the cycle its \emph{regular end} (the upper end of $\mathcal C$, the lower end of $\iota\mathcal C$), and the other its \emph{tip end}.
+
+Thus an orbit that has stayed in $\mathcal S_r$ for $n$ turns lies on the image of one of finitely many pieces of the initial graph, each mapped onto a full graph.
+
+\subsection{The graphs and the inverse of one turn}
+For the arguments about positions in Sections~\ref{sec:trap}, \ref{sec:transitive} and~\ref{sec:range} full graphs may be merely Lipschitz. Statements about derivatives need more: the return carries a corner of a graph to a corner of its image. For $\beta\in(0,1]$ and $\Theta>0$ let $\mathfrak G$ be the class of full graphs, at parameters $r\in\Rs$ with $r\le r_*$, whose slope is a H\"older function of $y$ with exponent $\beta$ and constant $\Theta$. In the rest of this section, and in Section~\ref{sec:limit}, every full graph is assumed to belong to $\mathfrak G$.
+
+\begin{lemma}[the class of graphs]\label{lem:class}
+For every sufficiently small $\beta>0$ there is a $\Theta$, independent of $r$, for which $\mathfrak G$ contains the curves $o=$ const and, with every graph, the full graphs onto which its surviving pieces are mapped by one return. $\mathfrak G$ is closed under limits in $C^1$, also for $r_j\to r$.
+\end{lemma}
+\begin{proof}
+Let $\beta\le\rho$, where $\rho$ is the exponent of Lemma~\ref{lem:slopes}; for a smaller exponent the lemma holds too, with another $C$, since the strips are bounded. The slope $g_0'$ of the curves $o=$ const is Lipschitz. Let the slope of $\mathcal G$ have the constant $\Theta$, and take two points on the image of one surviving piece. Their preimages are on the same side of the cut, and the ordinates of the preimages differ by at most $1/1.01$ times the difference of the ordinates of the two points. By Lemma~\ref{lem:slopes} the slope of the image has the constant $0.011\,\Theta+C$. This is at most $\Theta$ if $\Theta\ge C/0.989$. A H\"older bound passes to limits.
+\end{proof}
+Fix such $\beta$ and $\Theta$, with $\beta$ so small that the finitely many applications of Lemma~\ref{lem:holder} below give this exponent.
+
+We need the inverse of one step: for a full graph $\mathcal G'$ that is the image of a piece of the full graph $\mathcal G$, let
+\[F:\text{ordinates of }\mathcal G'\to\text{ordinates of }\mathcal G .\]
+For $r=r_*$ the image of a piece ends at a tip, which then lies on a cap. In this case we take closures: the tip belongs to $\mathcal G'$, the slope there is the bank value, and $F$ maps the tip to the cut.
+$F$ is increasing. It maps the regular end $e$ of $\mathcal G'$ to an end of $\mathcal G$, on the same side (upper or lower), and the image of $F$ keeps a distance of more than $5$ from the other end of $\mathcal G$. Let $d(x)$ be the distance of $x$ from the tip end of $\mathcal G'$.
+
+\begin{lemma}\label{lem:inverse}
+There is a $C$, independent of $r$, of the graphs and of the number of preceding turns, such that
+\begin{equation}\label{eq:F}
+F'(x)=B(x)\,\bigl(d(x)+\theta\bigr)^{\gamma(r)-1},\qquad C^{-1}\delta\le\theta\le C\delta,
+\end{equation}
+with $C^{-1}\le B\le C$ and $\log B$ H\"older with exponent $\beta$ and constant $C$. Moreover $F'\le\varkappa:=1/1.01$, and $F'$ is H\"older with exponent $\beta$ and constant $C$. For $r=r_*$ the same holds with $\theta=0$. At the ends of $\mathcal G'$ the derivatives are one-sided.
+\end{lemma}
+\begin{proof}
+Let $\tau$ be the distance in $y$ from the cut along $\mathcal G$, on the side of the cut that contains the piece. On the left $\tau$ increases as $y$ decreases. Near the cut the quotient $\abs{h_r}/\tau$ is an average of $\Dm h_r$ and therefore H\"older, between positive constants, by Lemma~\ref{lem:class}. The image ordinate moves away from the tip $\mp q$ as $\tau$ increases, on both sides. By Lemma~\ref{lem:holder} the derivative of its distance from the tip with respect to $\tau^\alpha$ is
+\[\frac{\tau^{1-\alpha}}{\alpha}\,\Dm P_y=\frac1\alpha\Bigl(\frac{\tau}{\abs{h_r}}\Bigr)^{1-\alpha}\abs{h_r}^{1-\alpha}\Dm P_y ,\]
+a H\"older function of $\tau$ between positive constants, and also of $\tau^\alpha$, because $\tau=(\tau^\alpha)^\gamma$ is a Lipschitz function of $\tau^\alpha$. The distance of the image ordinate from the tip is $w=d(x)+\theta$, where $\theta$ is the length by which the image overshoots $\mathcal G'$. By transversality to the cap $\theta$ is comparable to $D(r)$, hence to $\delta$. So $\tau^\alpha=J(w)$ with $J(0)=0$, and $J'$ and $J(w)/w=\int_0^1J'(sw)\,ds$ are H\"older and between positive constants. Differentiating $\tau=J(w)^\gamma$ gives \eqref{eq:F} with $B=\gamma J'(w)\,(J(w)/w)^{\gamma-1}$. Away from the tip end the same representation holds by regularity. Since $\gamma>3$, the last statement follows.
+\end{proof}
+
+\subsection{Distortion over any number of turns}
+Consider $n$ successive turns that stay in $\mathcal S_r$, along full graphs $\mathcal G_0,\mathcal G_1,\dots,\mathcal G_n$, and number the inverse branches backwards: $F_0$ goes from $\mathcal G_n$ to $\mathcal G_{n-1}$, $F_1$ from $\mathcal G_{n-1}$ to $\mathcal G_{n-2}$, and so on. Let $\Phi=F_{n-1}\circ\dots\circ F_0$. For an ordinate $x$ on $\mathcal G_n$ put $x_0=x$, $x_{j+1}=F_j(x_j)$. We say that $x$ is \emph{central} if its distance from both ends of $\mathcal G_n$ is at least $1$.
+
+\begin{lemma}[distortion]\label{lem:distortion}
+There is a constant $C$, independent of $r\in\Rs$, $r\le r_*$, of $n$, of the graph $\mathcal G_0\in\mathfrak G$ and of the history of the $n$ turns, such that
+\begin{enumerate}
+\item[(i)] $\Phi'(x)\le C\,\Phi'(y)$ for every $x$ and every central $y$;
+\item[(ii)] $C^{-1}\Phi'(y)\le\Phi'(x)\le C\,\Phi'(y)$ if both $x$ and $y$ are central.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Let $e_j$ be the regular end of $\mathcal G_{n-j}$, the domain of $F_j$, and $e_j'$ its tip end. Denote by $\abs{x_j-e_j}$ the difference of ordinates. It is enough to prove the estimates for $x$ in the interior of $\mathcal G_n$. Then no logarithm below has the argument zero, and the constants do not depend on the distance of $x$ from the ends. At an end, (i) follows by taking the limit; for $r=r_*$ the left side may vanish there. We know:
+\begin{enumerate}
+\item[(1)] $\abs{x_j-y_j}\le11\,\varkappa^j$;
+\item[(2)] $F_j$ maps $e_j$ to the end of $\mathcal G_{n-j-1}$ on the same side, and $x_{j+1}$, $y_{j+1}$ have a distance of more than $5$ from the end on the other side.
+\end{enumerate}
+By \eqref{eq:F},
+\begin{equation}\label{eq:logs}
+\log\frac{\Phi'(x)}{\Phi'(y)}=\sum_j\log\frac{B_j(x_j)}{B_j(y_j)}+(\gamma-1)\sum_j\log\frac{d_j(x_j)+\theta_j}{d_j(y_j)+\theta_j}.
+\end{equation}
+The first sum is at most $C\sum_j\varkappa^{j\beta}$ in modulus. Consider the terms of the second sum.
+
+\emph{The term $j=0$.} Here $d_0(y_0)\ge1$, so the term is at most a constant. If $x$ is central too, it is bounded in modulus.
+
+\emph{No switch.} Suppose $j\ge1$ and $e_j$ is on the same side as $e_{j-1}$. Then $x_j$ and $y_j$ are far from the end opposite to $e_{j-1}$, which is the tip end $e_j'$, by (2). So $d_j\ge5$ at both points and the term is at most $C\varkappa^j$ in modulus.
+
+\emph{A switch.} Suppose $j\ge1$ and $e_j$ is on the other side from $e_{j-1}$. Then the tip end $e_j'$ is on the side of $e_{j-1}$, and we need the ratio of the distances of $x_j$ and $y_j$ to it. Let $i\le j-1$ be the first index such that $e_i,e_{i+1},\dots,e_{j-1}$ are all on this side; call this a \emph{run}. Let $\ell_\nu(x)=\abs{x_\nu-e}$ be the distance from the end $e$ of $\mathcal G_{n-\nu}$ on this side, for $i\le\nu\le j$. Since $F_\nu$ maps end to end,
+\[\ell_{\nu+1}(x)=\ell_\nu(x)\int_0^1F_\nu'\bigl(e+s(x_\nu-e)\bigr)ds .\]
+By Lemma~\ref{lem:inverse} the integral is a H\"older function of $x_\nu$. It is bounded below, because $F_\nu'$ is bounded below on a fixed neighbourhood of the regular end. Therefore
+\begin{equation}\label{eq:run}
+\Bigl|\log\frac{\ell_j(x)}{\ell_j(y)}-\log\frac{\ell_i(x)}{\ell_i(y)}\Bigr|\le C\sum_{\nu=i}^{j-1}\varkappa^{\nu\beta}.
+\end{equation}
+At the start of the run: if $i\ge1$, then $e_{i-1}$ is on the other side, so by (2) both $\ell_i(x)$ and $\ell_i(y)$ exceed $5$, and $\abs{\log(\ell_i(x)/\ell_i(y))}\le C\varkappa^i$. If $i=0$, then $\ell_0(y)\ge1$, and the logarithm is bounded above; if $x$ is central as well, it is bounded in modulus. Adding the common number $\theta_j\ge0$ to $d_j(x_j)=\ell_j(x)$ and $d_j(y_j)=\ell_j(y)$ does not increase the positive part of the logarithm of their quotient, nor its modulus. So the term is bounded above, and in case (ii) in modulus, by $C\sum_{\nu\ge i}\varkappa^{\nu\beta}\le C\varkappa^{i\beta}$.
+
+Each run is followed by at most one switch, and different runs start at different indices $i$. Hence the sum over all switches is at most $C\sum_i\varkappa^{i\beta}$, however many there are.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:C}}
+Fix $0<m\le M$ and an initial density between these bounds. In this proof $c$ and $C$ depend on $m$ and $M$. Disintegrate the initial probability along the curves $o=$ const, which belong to $\mathfrak G$. On almost every curve the density in $y$ is, for almost every $y$, between two positive constants times its mean, by hypothesis. We change it on a null set so that this holds for every $y$. Fix the first $n$ turns in $\mathcal S_r$, as a sequence of strips. The surviving part of the initial graph is mapped onto a full graph $\mathcal G_n$, and the transported density is $v_0(\Phi(x))\Phi'(x)$ with $v_0$ the initial one. Normalise it. By Lemma~\ref{lem:distortion}(i), integrated in $y$ over the central part, which has a length of more than $8$, the normalised density is at most $C$ everywhere. By (i), integrated in $x$ over the whole graph, it is at least $c$ at central points.
+
+The next turn is lost if the point lies in one of the two intervals adjacent to the cut whose images overshoot the caps. By Lemma~\ref{lem:inverse} (with $\tau=J(w)^\gamma$, $w=\theta$) each has length between $c\,\delta^{\gamma(r)}$ and $C\delta^{\gamma(r)}$, and both lie in the central part. Since $\gamma$ is smooth, $\delta^{\gamma(r)-\gamma_*}=\exp O(\delta\abs{\log\delta})\to1$. So the conditional probability of being lost at the next turn, given the history, is between $cp$ and $Cp$ with $p=\delta^{\gamma_*}$. These bounds pass to mixtures over histories and initial curves. Now choose $\delta_0=\delta_0(m,M)$ so small that $C\delta_0^{\gamma_*}<1$. Multiplying the bounds for successive turns gives the first part of \eqref{eq:thmC}. Summing $\E N=\sum_{n\ge0}\Pr(N>n)$ gives the second. Points on the cut, on the caps or on their preimages have been left out; they form a null set, because each full graph contains countably many of them. This proves (b).
+
+For (a) take the uniform density, $m=M=1$. Since $\Pr(N>n)\to0$, almost every orbit leaves if $r_*-r<\delta_0(1,1)$, and by Lemma~\ref{lem:capture} the orbits that leave tend to $C_\pm$.
+
+For (c), let $T_j$ be the duration of turn $j$. The time until the orbit leaves is $\sum_{j\le N}T_j$, which includes the last turn. Given survival up to turn $j-1$, the conditional mean of $T_j$ is at least $1/2$ and at most $C\int_0^1(1+\abs{\log\tau})\,d\tau<\infty$ by Lemma~\ref{lem:holder} and the bound for the density. Summation gives the statement about this time.
+
+\emph{The target is not reached before the orbit leaves.} For $r\in\iv{24.0578}{r_*}$ consider all flights from the closed strips to their first hits, including those that miss the strips, as subsets of the space of points and parameters. By Lemma~\ref{lem:long} the closure of their union is compact, and it adds only cut orbits, unstable branches and the origin. No flight contains an equilibrium, since its ends are transverse hits, and no added orbit contains $C_\pm$. So there is an $\eta_0>0$ such that all these flights stay at a distance greater than $\eta_0$ from $C_\pm(r)$. For $\eta\le\eta_0$ the time to enter the balls of radius $\eta$ is therefore at least the time to leave.
+
+\emph{The additional time.} Let $\xi$ be the depth of the exit beyond the cap. On the lost interval $\xi$ decreases with the distance $\tau$ from the cut, and $\abs{d\xi/d\tau}\ge c\,\tau^{\alpha-1}\ge c\,\delta^{1-\gamma(r)}$. So its unnormalised density is at most $C\delta^{\gamma(r)-1}$ on $0<\xi<C\delta$. By Lemma~\ref{lem:capture} one turn contributes at most $C\delta^{\gamma(r)-1}\int_0^{C\delta}(1+\abs{\log\xi})\,d\xi\le Cp(1+\abs{\log\delta})$, and summation over the turns gives an additional mean time of at most $C(1+\abs{\log\delta})$, which is negligible against $1/p$.\qed
+
+\begin{remark}
+The estimates use the initial density only through its bounds. They say nothing about starting points chosen on a null set, such as the stable manifold of a cycle that remains in the chaotic region. At each fixed $r$ with $24.0578\le r<r_*$ the orbits that never leave form a set of area zero.
+\end{remark}
+
+\section{One attractor near the threshold}\label{sec:transitive}
+\begin{theorem}\label{thm:transitive}
+For $r_*<r\le24.058$ the set $\Lambda_r$ of Proposition~\ref{prop:trap} is the $\omega$-limit set of one orbit. It has a unique physical probability measure, and Lebesgue almost every point of $U_r$ is generic for it.
+\end{theorem}
+The proof uses no invariant foliation of the section. In this section $r_*\le r\le24.058$; the first two lemmas are stated and proved for $r=r_*$ as well, where the tips lie on the caps and both pieces of a full graph are mapped onto full graphs. That case is used in Section~\ref{sec:limit}.
+
+\subsection{Folding, words and labels}
+Identify $\iota\mathcal C$ with $\mathcal C$ by $\iota$ and keep a bit that says which strip a point is in. The \emph{folded return} $\hat P$ equals $P$ on the right of the cut and $\iota P$ on the left, where it also changes the bit. In folded coordinates it reverses the order on the left piece and preserves it on the right piece. Both ends of $\mathcal C$ go to the upper cap, and both banks of the cut go to the \emph{tip} $T=-q$. We extend $\hat P$ to the cut by this common value. The orbit of a cut point of course tends to the origin; only the folded map is extended. Put $A_1=\hat PT$, which is the point $A$ of Section~\ref{sec:gap}. For $r>r_*$ both $T$ and $A_1$ are strictly inside $\mathcal C$; for $r=r_*$ they lie on the lower and the upper cap.
+
+Take a full graph $\mathcal G$ and divide it successively. At stage $0$ there is one piece. A piece of stage $n$ has an image under $\hat P^n$ that is a cone arc; if this arc crosses the cut in its interior, divide the piece there. The \emph{word} of a piece is the sequence of sides, left or right, of its first images.
+
+\begin{lemma}[common ordered tree]\label{lem:tree}
+All full graphs in $\mathcal C$ have the same ordered tree of words, and at every stage $n$ corresponding ends of corresponding pieces are both mapped to the same cap, or both to the cut, or both to the same point $\hat P^iT$, $i<n$. There is a continuous function $\pi:\mathcal C\to\iv01$, the \emph{label}, that is strictly increasing in $y$ along every full graph and takes the same value at corresponding points of all full graphs. Its values $0$ and $1$ are taken exactly on the caps. There is a continuous map $f$ of $\iv01$ with $\pi\circ\hat P=f\circ\pi$, strictly decreasing on $\iv0c$ and strictly increasing on $\iv c1$, where $c=\pi(\text{cut})$, and
+\begin{equation}\label{eq:quotient}
+f(0)=f(1)=1,\qquad f(c)=\pi(T)=:t_0,\qquad f(t_0)=\pi(A_1)=:a_1 .
+\end{equation}
+For $r>r_*$ we have $0<t_0<c<a_1<1$; for $r=r_*$, $t_0=0$ and $a_1=1$. Also $f(x)<x$ for $c<x<1$.
+\end{lemma}
+\begin{proof}
+\emph{Same tree.} The image arc of a piece starts and ends at caps or at points $\hat P^iT$: a new end is created only at the cut and is mapped to $T$ at the next step. Which cap it is, or which $i$, depends only on the word and not on $\mathcal G$. The points $\hat P^iT$ are the same for all graphs. The points where two graphs meet a cap or the cut are in general different, but they lie on the same side of the cut, or both on it. A cone arc crosses the cut at most once, and it does so in its interior exactly when its ends lie strictly on different sides of the cut. So whether a piece is divided depends only on data that are common to all full graphs. If an end lies on the cut, the arc lies on one side of it; no division takes place, and this happens for all full graphs at the same stage. By induction all graphs have the same tree. (Image arcs may be extended to full graphs by curves $o=$ const at their ends, so all statements about crossings apply to them.)
+
+\emph{Labels.} Each return expands projected length by more than $1.01$, so the pieces of stage $n$ have projected length at most $11/1.01^n$. Fix one reference graph, parametrised by $\iv01$. The correspondence of the division points on $\mathcal G$ with those on the reference graph is increasing, and the bound for the mesh, on both graphs, shows that it extends to a unique increasing homeomorphism. The value of the label at a point is determined by its infinite word; if the point meets the cut, by the word up to the first meeting and the time of that meeting; and on a cap it is $0$ or $1$. So it does not depend on the graph chosen through the point.
+
+\emph{Continuity.} On the curves $o=$ const each division point depends continuously on $o$, by transversality and smoothness of the returns before the first meeting with the cut. Between division points the label is squeezed by the mesh bound, uniformly in $o$. The caps are the extreme points of every full graph.
+
+\emph{The map $f$.} The word of $\hat P\zeta$ is that of $\zeta$ without its first letter, and the order on image arcs is respected. This gives $f$ and its monotonicity, and \eqref{eq:quotient} is the description of $\hat P$ above. For $r>r_*$ the points $T$ and $A_1$ are not on the caps; $T$ is left of the cut and $A_1$ is right of it. A point with label in $(c,1)$ whose images are all on the right of the cut would lie in pieces of arbitrary stage that end at the cap, so its label would be $1$. If $f(x)\ge x$ for some $x\in(c,1)$, all images of $x$ would stay in $[x,1)$. So $f(x)<x$.
+\end{proof}
+
+\begin{lemma}[contraction for equal labels]\label{lem:contract}
+There is a constant $C_0$, uniform for $r_*\le r\le24.058$, such that two points of $\mathcal C$ with the same label whose first $n$ returns avoid the cut before time $n$ satisfy
+\begin{equation}\label{eq:contract}
+\abs{\hat P^n\zeta-\hat P^n\zeta'}\le C_0\,(0.011)^n .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Move a point $\zeta(o)$ of constant label with the offset $o$ of its initial curve. After $j$ returns write its variation as
+\[(E_j,0)+v_j\,(m_j,1),\]
+where $m_j$ is the slope of the image of the initial curve and $E_0=1$. The derivative of the return gives
+\begin{equation}\label{eq:variation}
+\abs{E_{j+1}}=\abs{E_j}\,\frac{\det DP}{d_j},\qquad v_{j+1}=\epsilon_j\bigl(d_jv_j+(\partial_xP_y)\,E_j\bigr),\qquad d_j=D_{m_j}P_y>1.01 ,
+\end{equation}
+where $\epsilon_j=-1$ if the turn changes the bit and $\epsilon_j=1$ otherwise. So $\abs{E_j}\le(0.011)^j$. The ratio $\partial_xP_y/d_j$ is bounded, also near the cut, by the first function in \eqref{eq:W} applied to two different slopes.
+
+\emph{Labels of the cut.} Suppose that the label is that of a point that meets the cut at return $k\ge n$, for the first time. Then the word up to time $k$, and $k$, determine the point $\zeta(o)$ on each curve. The first $k$ returns are smooth near it, and the cut is transverse to the image of the curve. So $\zeta(o)$ is differentiable. Differentiating the condition $h_r(\hat P^k\zeta(o))=0$ gives $\abs{v_k}\le C\abs{E_k}$. Solving \eqref{eq:variation} backwards,
+\[\abs{v_j}\le\frac{\abs{v_{j+1}}+\abs{\partial_xP_y}\,\abs{E_j}}{d_j},\]
+so $\abs{v_j}\le C'(0.011)^j$ for all $j\le k$, with $C'$ independent of $k$. The map is not differentiated at the cut. Integrate over $o$.
+
+\emph{Labels of the caps.} The caps are invariant after one return. Use the condition $H_p=0$ at an arbitrary late return in place of $h_r=0$; the derivative $\Dm H_p$ is bounded below.
+
+\emph{Other labels.} We do not know, or use, that the level sets of $\pi$ are differentiable in general. The division points are dense, and the points with neighbouring labels that belong to the cut at a stage $k>n$ follow the same first $n$ returns. Pass to the limit for fixed $n$, using continuity of $\hat P^n$ away from the earlier cuts. If the $n$-th return itself lies on the cut, this is the first case with $k=n$.
+\end{proof}
+
+\subsection{Covering}
+Let $r_*<r\le24.058$, and call $\iv{t_0}{a_1}$ the \emph{core}. By Lemma~\ref{lem:tree}, $f$ maps the core into itself and $\iv{t_0}c$ onto the core.
+
+\begin{lemma}\label{lem:cover}
+For every nontrivial interval $I$ of labels in the core, either bit for $I$, every nontrivial interval $I'$ in the core and either bit for $I'$, some returns, at arbitrarily late times, carry a point of $I$ into $I'$ with the prescribed bits.
+\end{lemma}
+\begin{proof}
+\emph{The first images of the tip.} The gap $u-g$ of $A_1$ is $D(r)$, and $\abs{D(r)}<0.000207$ on $r_*\le r\le24.0580$ by monotonicity and Proposition~\ref{prop:gap}. In the wide chart it grows by at most the factor $1.039$ per turn and all further $\abs s$ are below $0.000099$. As
+\begin{equation}\label{eq:count}
+0.000207\cdot1.039^{71}<0.00314,\qquad\abs g<0.00031,
+\end{equation}
+the points $\hat P^jT$ with $1\le j\le72$ are in the wide rectangle, hence to the right of the cut.
+
+\emph{An arc must cover.} Represent $I$ by a cone arc and follow its images. They grow by the factor $1.0102$ at least, so they cross the cut at some time. Whenever this happens keep the longer half, measured in projected length before the return. Its image starts at $T$. At the next crossing one end of the arc is $\hat P^jT$, where $j\ge0$ is the number of further returns.
+\begin{itemize}
+\item If $j=0$, the arc contains the part from $T$ to the cut, with labels $\iv{t_0}c$. One more return covers the core and changes the bit.
+\item If $1\le j\le69$, the end $\hat P^jT$ and its next image are to the right of the cut. The part of the arc from the cut to $\hat P^jT$ is mapped onto an arc from $T$ to $\hat P^{j+1}T$, which contains the part from $T$ to the cut. Continue as before.
+\item If $j\ge70$, at least $69$ expanding returns lie between the two crossings, and the length of the arc kept after halving has grown by at least $\frac12\cdot1.0102^{69}>1.005$.
+\end{itemize}
+The third case cannot occur for ever, because lengths in the strip are bounded. If an end lies on the cut without a crossing, it moves to $T$ and the count starts again; ends may be understood as limits. So some image covers the core. The left part of the core covers the core again and changes the bit. Hence both bits occur, at arbitrarily late times.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:transitive}}
+\emph{Hits in $\Lambda_r$ have labels in the core.} A hit in $\Lambda_r$ has a previous hit or comes from the origin, so its label is at least $t_0$. A label above $a_1$ could only have come from the right piece at every earlier hit. Backwards in time the labels would then increase to a fixed point of $f$ on $(c,1]$, that is, to $1$. This is impossible, because the hits lie in the shortened strips, at a positive distance from the caps.
+
+\emph{A dense itinerary.} By Lemma~\ref{lem:cover} and Baire's theorem there is a label in the core, with a bit, that is never mapped to $c$ and whose itinerary visits every open interval of the core with both bits at arbitrarily late times. It can be chosen in a small open interval around $c$, whose labels are realised in the shortened strip; only the countably many labels that are mapped to $c$ are removed there. So it is realised by an orbit starting in $\mathcal S$. Nothing more is needed, since an $\omega$-limit set does not require the orbit itself to lie in $\Lambda_r$.
+
+\emph{Its $\omega$-limit set contains every hit with infinitely many earlier hits.} Let $\zeta\in\Lambda_r$ be such a hit and $\zeta_{-n}$ the hit $n$ turns earlier. Consider visits of the dense orbit whose labels and bits converge to those of $\zeta_{-n}$. On the curve $o=$ const through such a visit there is a point with exactly the label of $\zeta_{-n}$, and its distance from the visit tends to zero, uniformly in $o$, because $(o,\pi)$ are coordinates by a homeomorphism of a compact set. The returns $1,\dots,n$ are continuous there. By Lemma~\ref{lem:contract} the $n$-th return of the visit comes within $C_0(0.011)^n$ plus an arbitrarily small error of $\zeta$. Let $n\to\infty$. This includes hits on the cut.
+
+\emph{The rest of $\Lambda_r$.} Visits that approach the cut from the two sides, with both bits, have next hits that approach $\pm q$. The $\omega$-limit set is closed and invariant in both time directions. So it contains the unstable branches, the origin and everything that follows them. By Proposition~\ref{prop:trap} each point of $\Lambda_r$ is on an orbit through a hit with infinitely many earlier hits, on a continuation of an unstable branch, or the origin. Therefore the $\omega$-limit set is $\Lambda_r$.
+
+\emph{The physical measure.} The cited theorem is stated for $C^2$ flows on compact three-manifolds without boundary. Change the field outside a ball containing $\overline{U_r}$, smoothly, so that it extends to a smooth field on the sphere $S^3$. The smooth volume of the sphere and ordinary volume have the same null sets in $U_r$. In the terms of \cite[Definition~1.1]{APPV2009} the set $\Lambda_r$ is an attracting set, because \eqref{eq:strict} holds for every $t>0$; it is transitive in the sense of being the $\omega$-limit set of a regular orbit; and it is singular hyperbolic by Theorem~\ref{thm:sh}. By \cite[Theorem~B]{APPV2009} it supports a unique physical probability measure, which is ergodic, and whose basin has full Lebesgue measure in the topological basin of $\Lambda_r$, hence in $U_r$.\qed
+
+\section{Continuation past the loss of stability}\label{sec:range}
+\begin{theorem}\label{thm:range}
+For $24.058\le r\le\rtop$ there is an open set $U_r$ as in Theorem~\textup{\ref{thm:B}} whose maximal invariant set $\Lambda_r$ is singular hyperbolic, contains the origin, and is the $\omega$-limit set of one orbit. At $r=24.058$ it is the set of Theorem~\textup{\ref{thm:transitive}}.
+\end{theorem}
+The strips are now different, and the saddle cycles are not used. In the computation behind Figure~\ref{fig:section} they shrink to $C_\pm$ as $r\to470/19$; we do not follow them here and prove nothing about them.
+
+\subsection{Wider strips}
+Let $d=r-r_0$ and let $g_0(y,r)$ be the function defined in \file{range/shape.h} and \file{range/sweep.cpp}: a quadratic polynomial in $d$ at fixed $v=y+0.601d$, whose coefficients are $C^1$ piecewise cubics in $v$ with nodes $-6.25+j/8$. The strip consists of the points
+\begin{equation}\label{eq:widestrip}
+x=g_0(y,r)+o,\qquad\abs o\le0.004,\qquad-6.07-0.61d\le y\le4.81+0.75d,
+\end{equation}
+together with its image under $\iota$. The cone of slopes is
+\begin{equation}\label{eq:widecone}
+0.545\le m\le2.4,\qquad\text{and}\quad m\ge0.87\ \text{ for }y<-4,
+\end{equation}
+where $y$ is the folded ordinate and both conditions are admitted at $y=-4$. We keep the notation $\hat P$, $T$, $A_1=\hat PT$ of Section~\ref{sec:transitive}. Put
+\begin{equation}\label{eq:topline}
+\mathcal F(x,y)=\frac{y-Y_0+K(x-X_0)}{1+KM_0},\qquad u_{\rm top}=\frac{0.85\,d}{1+KM_0}.
+\end{equation}
+
+\begin{proposition}[computed]\label{prop:wide}
+Let $24.058\le r\le\rtop$, and consider points \eqref{eq:widestrip} and slopes \eqref{eq:widecone}. At all these points $x-y>0$, so the two strips are disjoint; the vertical speed is in $(-150,-10)$; and the slope $\partial_yg_0$ of the curves $o=$ const is in the cone \eqref{eq:widecone}.
+\begin{enumerate}
+\item[(a)] For $y\notin(-1.165,-0.475)$ the first hit exists, with duration greater than $0.5$ and final vertical speed below $-10$. The hit itself, before folding, has $x-y<0$ if the starting ordinate is $y\le-1.165$, and $x-y>0$ if it is $y\ge-0.475$. The folded image has offset $\abs{x-g_0(y,r)}<0.004$. Nothing is said here about the range of its ordinate. The image slope is in the cone \eqref{eq:widecone}, and $\Dm P_y>1.001$. At $y=-4$ the folded image has ordinate below $3$.
+\item[(b)] Points with $-1.165\le y\le-0.475$ have no hit up to time $5/16$. At that time $\abs u<1$, $8<z<10.9$, $\abs v<0.021z$, with $u<-0.1$ at $y=-1.165$ and $u>0.1$ at $y=-0.475$. For $m\in\iv{0.545}{2.4}$: $1.5<du<3.6$, $\abs{dv/du}<0.25$, $\abs{dz/du}<0.9$, $A>56$, $\abs{B/A}<0.24$, $\abs{C/A}<0.075$.
+\item[(c)] From $u=1$, $0\le z\le10.9$, $\abs v\le0.021z$ there is a first hit, with $x-y>0$, duration greater than $0.5$, final vertical speed below $-10$ and offset below $0.004$. For $du=0$, $\abs{dv}\le0.075\abs{dz}$ the derivative of its ordinate with respect to $z$ exceeds $0.25$, and the image slope is in the cone.
+\item[(d)] The line $\mathcal F=u_{\rm top}$ meets every curve $o=$ const, $\abs o\le0.004$, in exactly one point. The ordinates of these points are between $4$ and the upper end in \eqref{eq:widestrip}, and there $\mathcal F\circ\hat P<u_{\rm top}-10^{-6}$. The tip $T$ has ordinate above $-6.07-0.61d$ and below $-6$. $A_1$ has ordinate above $4$ and below the upper end, and $\mathcal F(A_1)<u_{\rm top}-10^{-5}$. At $y=3$ all points of the strip have $\mathcal F<-0.5$.
+\item[(e)] Let $c_0(r)=-0.80134-0.055d$. At time $5/16$ one has $\pm u>0.6\abs v$ for the starting ordinates $c_0\pm0.020$, $-1.165$ and $-0.475$, with the sign $-$ for the lower and $+$ for the upper of each pair. The folded images of the points with $y=c_0\pm0.085$ have ordinates above $-6+1.8$. Those of the points with $y=-2.25$ and $y=0.61$ have ordinates above $-0.75$.
+\end{enumerate}
+\end{proposition}
+In (d) the program finds two points of the line, with ordinates strictly between $4$ and the upper end, whose offsets $x-g_0(y,r)$ are below $-0.004$ and above $0.004$. Along the line the offset is monotone, because $\partial_yg_0>0$ and the line has negative slope. So it takes each value in between exactly once. In (b) the bounds $\abs u>0.1$ at the edges do not by themselves give the sign cone $\abs u>0.6\abs v$ of Table~\ref{tab:passage}; for this we use (e).
+
+In (a), (b) and (c) the program itself enforces weaker bounds in three places. The bounds $A>56$, $du<3.6$ and $0.25$ are enforced by the check of the records (Appendix~\ref{app:tests}).
+
+These bounds are far from sharp. The second program has computed the same strip and cones again, for the whole closed interval, and obtains
+\begin{equation}\label{eq:sharper}
+\Dm P_y>1.01,\qquad\abs o<0.0015,\qquad A>57.06,\qquad du<3.555,
+\end{equation}
+and a derivative above $0.27149$ at the exit.
+The expansion $1.001$ in (a) and the offset $0.004$, of which the first program uses nearly all, are small margins only because of the width of its enclosures. The value $1.01$ cannot be improved much: at $r=24.058$ a point just below the upper end has $1.0160<\Dm P_y<1.0161$ for $m=0.5450001$.
+
+The results of Section~\ref{sec:passage} hold with the right column of Table~\ref{tab:passage}. In particular each cone arc that crosses the entrance band has one point on the cut, the cut lies within $0.020$ of $c_0(r)$, passages expand $y$ by at least $56\cdot0.25/10.9>1.28$, and the determinant satisfies $\det DP<15\,e^{-41/6}<0.017$. The arguments of that section are used here with the cone \eqref{eq:widecone} and with $1.28$ and $0.017$ in place of $2.11$ and $0.011$. The proof of Lemma~\ref{lem:holder} applies, although only the boundedness of $\partial_xP_y/\Dm P_y$ near the cut will be needed here.
+
+\subsection{The trap}
+The strip \eqref{eq:widestrip} itself is not mapped into itself. We retain a part of it. Let $\mathcal S$ be the set of points of the two strips whose folded representative satisfies both of the following conditions:
+\begin{equation}\label{eq:wideS}
+\mathcal F\le u_{\rm top},\qquad\text{and, if }y\le-4,\quad\mathcal F\circ\hat P\le u_{\rm top}-10^{-6}.
+\end{equation}
+
+\begin{lemma}\label{lem:wideT}
+For $24.058\le r\le\rtop$ the set $\mathcal S$ has the properties \textup{(T)} of Section~\ref{sec:trap}, with $\Lambda_0=1.001$ and $q_0=0.017$. Its intersection with each curve $o=$ const is an arc that contains the cut point.
+\end{lemma}
+\begin{proof}
+Both $y$ and $\mathcal F$ increase along cone arcs. Follow a curve $o=$ const from the cut to the right. Its folded image starts at $T$, and rises. The curve is followed until it reaches the line $\mathcal F=u_{\rm top}$, and there $\mathcal F\circ\hat P<u_{\rm top}-10^{-6}$ by (d). So along this part of the curve $\mathcal F\circ\hat P\le u_{\rm top}-10^{-6}$.
+
+Follow the curve to the left. Again the image starts at $T$ and rises, while $y$ decreases. Down to $y=-4$ the image has ordinate below $3$, by (a) and monotonicity, hence $\mathcal F<-0.5$ there. Beyond $y=-4$ the function $\mathcal F\circ\hat P$ increases as $y$ decreases. The curve is followed until it equals $u_{\rm top}-10^{-6}$ or the bottom of the strip is reached. This proves the last statement of the lemma: \emph{going towards the cut, $\mathcal F\circ\hat P$ decreases on the left and $\mathcal F$ decreases on the right}, so the segment of $o=$ const between the cut and a point of $\mathcal S$ is contained in $\mathcal S$.
+
+It remains to see that images are in the interior of $\mathcal S$. The offset is strictly less than $0.004$, and $\mathcal F\circ\hat P\le u_{\rm top}-10^{-6}<u_{\rm top}$ everywhere on $\mathcal S$. Suppose that the image $\zeta'$ has ordinate at most $-4$. It lies on a cone arc rising from $T$, and $T$ is strictly above the bottom of the strip. Along this arc up to ordinate $-4$ the function $\mathcal F\circ\hat P$ decreases from its value $\mathcal F(A_1)<u_{\rm top}-10^{-5}$ at $T$. So the second condition in \eqref{eq:wideS} holds at $\zeta'$ with a margin of $9\cdot10^{-6}$. The bounds are uniform, also at the tips. Properties (T2) and (T3) are Proposition~\ref{prop:wide} and Section~\ref{sec:passage}.
+\end{proof}
+
+At $r=24.058$ the saddle cycles still exist by Lemma~\ref{lem:graph}, and the first condition in \eqref{eq:wideS} excludes them. In the chart \eqref{eq:chart} one has $\mathcal F=u$. The hit $p$ of $\Gamma_+$ has $u=g(s,r)$ with $\abs s<0.0000111$, so
+\begin{equation}\label{eq:cycleout}
+\mathcal F(p)>1.9\cdot10^{-4}-1.2\cdot10^{-6}-0.001\cdot0.0000111>0.000188,\qquad u_{\rm top}<0.000072 .
+\end{equation}
+
+\begin{remark}[both restrictions are needed]\label{rem:untrimmed}
+The first condition in \eqref{eq:wideS} cannot be dropped. Let $r=24.058$. By Theorem~\ref{thm:A} the hit $p$ of $\Gamma_+$ has an ordinate between $4.79236$ and $4.79293$. At these two ordinates $g_0(\cdot,r)$ is in $\iv{6.108231}{6.108232}$ and in $\iv{6.108568}{6.108569}$ (exact rational evaluation, \file{scalars.py}, \file{cycle}). As $g_0$ increases with $y$, $p$ has an offset below $0.00036$ in modulus, so it is a point of \eqref{eq:widestrip}. Suppose that the set defined by the second condition alone were mapped into itself. It contains $p$ and a short segment of $o=$ const upwards from $p$. The images of this segment are cone arcs that rise from the fixed point $p$. They stay to the right of the cut and grow by the factor $1.001$ at least, for ever, which is impossible in a strip of bounded length.
+
+The second condition cannot be dropped either. At $r=24.058$ take the point with $y=-6.07-0.61d+10^{-7}$ and $o=0.0039999$, just above the bottom of the strip. Its folded image lies more than $0.00915$ \emph{above} the upper end of the strip, and $\mathcal F\circ\hat P-u_{\rm top}>0.02635$ (computed, \file{second/range/controls.cpp}). So the untrimmed strip is not invariant. The point violates the second condition and is not in $\mathcal S$.
+\end{remark}
+
+By Proposition~\ref{prop:trap} and Theorem~\ref{thm:sh} there are an open set $U_r$ with \eqref{eq:strict} and a singular hyperbolic maximal invariant set $\Lambda_r$ in it. The equilibria $C_\pm$ are not in $\overline{U_r}$.
+
+\subsection{Covering without the cycles}
+\begin{lemma}\label{lem:growth}
+Let a cone arc in $\mathcal S$ have one end on the cut and projected length $\ell_1>0$. If $\ell_1\le1.5$, its folded image has projected length at least $2.1\,\ell_1$. If $\ell_1>1.5$, or if the folded image crosses the cut, the image contains an arc from $T$ to the cut.
+\end{lemma}
+\begin{proof}
+Let first $\ell_1\le0.105$. The arc stays in the entrance band, since the cut is within $0.020$ of $c_0\in(-0.84,-0.80)$. Let $\tau$ be the distance of a point of the arc from the cut. At the entrance its $u$ differs from that of the cut point by at most $3.6\tau$. The cut orbit satisfies $\abs u\le0.6\abs v<0.138$ at all times, so at the exit the difference is at least $0.862$, and $0.862/3.6>0.23$. The difference grows at most at the relative rate $10.9+3.38\cdot0.25+0.382\cdot0.9<12.2$, by Lemma~\ref{lem:cones} for the averaged linearisation. So the passage lasts at least $\log(0.23/\tau)/12.2$. During it $A$ grows at least at the rate $3.6$, and with $56\cdot0.25/10.9>1.28$ and $3.6/12.2>0.29$,
+\begin{equation}\label{eq:shortexp}
+\Dm P_y\ge1.28\,\Bigl(\frac{0.23}\tau\Bigr)^{0.29}.
+\end{equation}
+Integration from $0$ to $\ell_1$ gives a length of at least $\frac{1.28}{0.71}(0.23/0.105)^{0.29}\,\ell_1>2.25\,\ell_1$.
+
+Let $0.105<\ell_1\le1.5$. The arc passes the ordinate $c_0+0.085$ or $c_0-0.085$, whose distance from the cut is between $0.065$ and $0.105$. There the image has risen by more than $1.8$ above $T$, whose ordinate is below $-6$, by (e). The rest expands by more than $1$. So the length of the image exceeds $1.8+(\ell_1-0.105)>2.1\,\ell_1$, because $1.695>1.1\cdot1.5$.
+
+If $\ell_1>1.5$, the arc passes $y=0.61$ or $y=-2.25$, since the cut is in $(-0.87,-0.78)$, and there the image has an ordinate above $-0.75$, to the right of the cut. The image starts at $T$, to the left of the cut. The last claim is clear.
+\end{proof}
+
+A \emph{core arc} is a cone arc in $\mathcal C$ (the folded strip) from $T$ to $A_1$.
+
+\begin{lemma}\label{lem:corearcs}
+Core arcs lie in $\mathcal S$. The folded image of the left part of a core arc, up to the cut, is again a core arc, with the other bit. Every open cone arc in $\mathcal S$ has, at arbitrarily late times and with either bit, an image that contains the interior of a core arc.
+\end{lemma}
+\begin{proof}
+On a cone arc from $T$ to $A_1$, $\mathcal F\le\mathcal F(A_1)<u_{\rm top}$, and for $y\le-4$ the function $\mathcal F\circ\hat P$ is at most its value at $T$. The second statement holds because the ends $T$ and cut are mapped to $A_1$ and $T$. For the third, follow an open arc until it crosses the cut and keep the longer side, of length $\ell_1$. By Lemma~\ref{lem:growth} either its image contains an arc from $T$ to the cut, or the image is on one side of the cut and longer than $2.1\,\ell_1$. In the second case the arc then grows until it crosses the cut again; halving leaves at least $1.05\,\ell_1$. This can happen only finitely often. The image of an arc from $T$ to the cut is a core arc. Its left part produces another one with the other bit.
+\end{proof}
+
+\subsection{Matching orbits}
+\begin{lemma}\label{lem:match}
+\begin{enumerate}
+\item[(i)] All core arcs have the same ordered tree of words, and the image of a piece with a given word has the same two end points for all core arcs.
+\item[(ii)] For a word of length $n$ and an ordinate $y'$ strictly between those of the two end points, the points of the images of two core arcs at the ordinate $y'$ have abscissas that differ by at most $0.008\,(0.017)^n$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) is proved as in Lemma~\ref{lem:tree}, with the common ends $T$ and $A_1$ in place of the caps. (ii) Join two core arcs $x=x_0(y)$, $x=x_1(y)$ by $x_\theta=(1-\theta)x_0+\theta x_1$. These are cone arcs from $T$ to $A_1$, since the bounds in \eqref{eq:widecone} and \eqref{eq:widestrip} are convex conditions on $x$ and $dx/dy$ at given $y$. So they are core arcs, and they lie in $\mathcal S$ by Lemma~\ref{lem:corearcs}. For the fixed final ordinate $y'$ let $y(\theta)$ be the ordinate of the preimage on $x_\theta$. For fixed $n$ and $y'$ the preimages stay at a positive distance from the earlier cuts, by compactness and because the end points are common. There the first $n$ returns are smooth. Let $\sigma=1$ if the number of turns of the word that start on the left of the cut is even, and $\sigma=-1$ if it is odd; each such turn reverses the order of the folded ordinates. Then $\sigma$ times the final ordinate increases with the initial one, at a rate of at least $1.001^n$ almost everywhere. Hence $y(\theta)$ is Lipschitz.
+
+Let $Z$ be the null set of ordinates at which $x_0$ or $x_1$ is not differentiable. By the area formula in one dimension $\int_{y^{-1}(Z)}\abs{y'(\theta)}\,d\theta=0$, so $y'(\theta)=0$ for almost every $\theta$ with $y(\theta)\in Z$. For such $\theta$ the functions $x_0(y(\theta))$ and $x_1(y(\theta))$ also have derivative zero, because $x_0$ and $x_1$ are Lipschitz. Therefore the preimage moves, for almost every $\theta$, with the velocity
+\[\bigl(x_1(y)-x_0(y),0\bigr)+y'(\theta)\,(m,1),\]
+where $m=(1-\theta)x_0'(y)+\theta x_1'(y)$ if $y\notin Z$, and $m$ is any admissible slope if $y\in Z$. This is of the form \eqref{eq:variation} with $\abs{E_0}\le0.008$. As the final ordinate is fixed, $v_n=0$, and the final abscissa changes at the rate $\abs{E_n}\le0.008\,(0.017)^n$. Integrate over $0\le\theta\le1$.
+\end{proof}
+
+\begin{lemma}\label{lem:past}
+Every complete orbit in $\Lambda_r$ with infinitely many past hits has arbitrarily early hits that lie on core arcs.
+\end{lemma}
+\begin{proof}
+Let $\zeta$ be a hit and $\zeta_-$ the hit before it, on a curve $o=$ const. By Lemma~\ref{lem:wideT} the segment of that curve from the cut to $\zeta_-$ lies in $\mathcal S$. Its folded image is a cone arc from $T$ to $\zeta$. If $\zeta$ is on the left of the cut, extend this arc by a curve $o=$ const to the cut. The image of the extended arc is a core arc and contains the next hit. If $\zeta$ is on the cut there is no next hit, and it is the end of the arc from $T$; then use an earlier hit. So it suffices that there are arbitrarily early hits on the left. Suppose all hits before some time are on the right. The hits of $\Lambda_r$ have a distance from the boundary of $\mathcal S$ that is bounded below, so from an early hit there is a segment of $o=$ const upwards to the line $\mathcal F=u_{\rm top}$ with length at least some $\eta>0$. As long as the hits are on the right, the images of the segment are on the right too, and they grow at least by the factor $1.001$ per turn. Starting early enough, their length would exceed that of the strip.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:range}}
+Fix a core arc and a bit. Let $\zeta\in\Lambda_r$ be a hit with infinitely many past hits, not on the cut at an earlier time, and let $n$ be such that the hit $n$ turns earlier is on a core arc $\mathcal K$. Its word of length $n$ occurs on every core arc. By Lemma~\ref{lem:match}(ii) the corresponding piece of any core arc with the same bit contains points whose $n$-th return is within $0.008\,(0.017)^n$ plus an arbitrarily small error of $\zeta$; if the starting point is an end of a piece, approximate it along $\mathcal K$ from inside. By Lemma~\ref{lem:corearcs} every open subinterval of the fixed core arc has such points at arbitrarily late times. Since $n$ can be chosen arbitrarily large, the points of the fixed core arc whose orbits come arbitrarily close to $\zeta$ at arbitrarily late times are the intersection of countably many open dense sets. The same is true for the two tips, using pieces that end at the cut from the left and from the right with either bit. Take a countable dense set of such hits $\zeta$, and the two tips. By Baire's theorem there is one orbit, starting in $\mathcal S$, whose $\omega$-limit set contains all hits in $\Lambda_r$ with infinitely many past hits, and the tips. As in Section~\ref{sec:transitive} it then contains the unstable branches, the origin and all flight pieces, so it is $\Lambda_r$.
+
+The local construction holds for $r_*<r\le24.058$ and the present one for $24.058\le r\le\rtop$. These closed ends have the single value $r=24.058$ in common, and there the two constructions must be shown to give the same set. We do not compare the strips. Both sets contain the origin and are attracting. Let $\Lambda$ and $\Lambda'$ be the two sets, $\Lambda$ the $\omega$-limit set of the orbit of $\zeta$. This orbit comes arbitrarily close to the origin, which is in the open basin of $\Lambda'$. So its $\omega$-limit set is contained in $\Lambda'$. By symmetry of the argument $\Lambda=\Lambda'$.\qed
+
+\subsection{Proof of Theorem~\ref{thm:B}}
+Singular hyperbolicity is Theorem~\ref{thm:sh}. Transitivity is Theorem~\ref{thm:transitive} for $r\le24.058$ and Theorem~\ref{thm:range} above. Statement (b) follows from \cite[Theorem~B]{APPV2009} as at the end of Section~\ref{sec:transitive}. The equilibria are outside $\overline{U_r}$ by Proposition~\ref{prop:trap}, and Section~\ref{sec:gap} gives their stability.\qed
+
+\begin{remark}
+We make no statement for $r>\rtop$. With this strip and this cone the slope condition fails before $r=28$; \file{range/beyond.cpp} records the failure. A different cone would be needed.
+\end{remark}
+
+\section{The limit law}\label{sec:limit}
+Here $r<r_*$, $\delta=r_*-r\to0$ and $p=\delta^{\gamma_*}$. The strips $\mathcal S_r$ move with $r$. A \emph{fixed smooth positive density} means the restriction to $\mathcal S_r$ of a positive smooth function of $(x,y)$, independent of $r$ and defined near $\mathcal S_{r_*}$, normalised on $\mathcal S_r$. The proof uses only that the densities are uniformly positive, bounded and equicontinuous. In particular they lie between two positive constants for all $r$ close to $r_*$, so the results of Section~\ref{sec:escape} apply with fixed constants. As before, $N$ counts the turn on which the orbit first leaves. All full graphs are in the class $\mathfrak G$ of Lemma~\ref{lem:class}. A density on a full graph is a function on the \emph{open} interval of its ordinates, and if it has a continuous representative there, we take this one.
+
+\subsection{The next loss}
+On each strip let $H$ be the inward function of the destination at its tip end, normalised as in Lemma~\ref{lem:shortened}, so that $H=-D(r)/2$ at the tip.
+
+\begin{lemma}\label{lem:bank}
+Let $24.0578\le r\le r_*$. In a neighbourhood of the cut, on each side of it, and with $H$ evaluated on the extended strip,
+\begin{equation}\label{eq:Hexp}
+H(P\zeta)=-\tfrac12D(r)+B_{r,\pm}(\zeta)\,\abs{h_r(\zeta)}^{\alpha(r)},
+\end{equation}
+with functions $B_{r,\pm}$ that lie between positive constants, are H\"older up to the bank uniformly in $r$, and depend continuously on $r$ up to the bank.
+\end{lemma}
+\begin{proof}
+Follow a curve $o=$ const from the cut and use $\varsigma=\abs{h_r}$ as the variable. By Lemma~\ref{lem:holder}, the transversality of the cut and Proposition~\ref{prop:caps}, the derivative of $H\circ P$ with respect to $\varsigma$ is $\varsigma^{\alpha(r)-1}\,\mathsf f_{r,\pm}$ with $\mathsf f_{r,\pm}$ between positive constants, H\"older up to the bank. Two regularity statements enter here. The gradient of $H$ is a Lipschitz function of the section point, by Lemma~\ref{lem:capsmooth}. It is evaluated at $P\zeta$, and $P\zeta$ is a H\"older function of $\zeta$ up to the bank, with exponent $\alpha$: by Lemma~\ref{lem:holder} $\norm{DP}\le C\varsigma^{\alpha-1}$ near the cut, so if two points at distance $a$ are first moved to height at least $a$, their images move by at most $Ca^\alpha$, and at that height the images differ by at most $Ca\cdot a^{\alpha-1}$. At the bank $P\zeta$ is the tip and $H=-D/2$, along the whole cut. Integration and the substitution $\varsigma=s\abs{h_r(\zeta)}$ give $B_{r,\pm}(\zeta)=\int_0^1s^{\alpha-1}\mathsf f_{r,\pm}\,ds$, taken along the curve at heights $s\abs{h_r(\zeta)}$. The properties of $\mathsf f_{r,\pm}$ pass to this average.
+\end{proof}
+
+Put $D_1=-\frac12D'(r_*)>0$ and, at points $w$ of the cut for $r=r_*$,
+\[b_\pm(w)=\bigl(D_1/B_{r_*,\pm}(w)\bigr)^{\gamma_*}.\]
+For $\mathcal G\in\mathfrak G$ at $r=r_*$ that meets the cut at $w$ with slope $m$, and a probability density $v$ on it with respect to $dy$, continuous near $w$, let
+\begin{equation}\label{eq:Lfun}
+\mathsf L(\mathcal G,v)=\frac{v(w)}{\Dm h_{r_*}(w)}\,\bigl(b_+(w)+b_-(w)\bigr).
+\end{equation}
+\begin{lemma}\label{lem:nextloss}
+Let $r_j\uparrow r_*$, $\delta_j=r_*-r_j$, $p_j=\delta_j^{\gamma_*}$. Let graphs $\mathcal G_j\in\mathfrak G$ at the parameters $r_j$ converge in $C^1$ to $\mathcal G$, and let probability densities $v_j$ on them, continuous in the interior, be uniformly bounded and converge locally uniformly in the interior. The limit $v$ is then continuous in the interior, and
+\begin{equation}\label{eq:nextloss}
+\frac1{p_j}\Pr(\text{the next turn is lost})\to\mathsf L(\mathcal G,v).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The lost interval on each side is $\{\abs{h_{r_j}}^{\alpha(r_j)}<D(r_j)/(2B)\}$. By \eqref{eq:Hexp} its width in the variable $\abs{h_{r_j}}$ is $(b_\pm(w)+o(1))\,\delta_j^{\gamma(r_j)}$, and $\delta_j^{\gamma(r_j)-\gamma_*}\to1$. The interval is measured from the \emph{moving} cut point $w_j$ of $\mathcal G_j$. This matters: $w_j-w$ may be of order $\delta_j$, which is much larger than the width. Since $w_j\to w$ is in the interior, and the convergence $v_j\to v$ is uniform near $w$ with a continuous limit, $v_j$ tends to $v(w)$ uniformly on the lost interval, and $\Dm h_{r_j}(w_j)\to\Dm h_{r_*}(w)$. The value $v(w)$ is meaningful only because $v$ is continuous there.
+\end{proof}
+
+\subsection{Compactness}
+\begin{lemma}\label{lem:compact}
+Consider the normalised densities on full graphs that arise from the initial density by conditioning on any sequence of strips visited, of any length, for all $r\le r_*$ close to $r_*$. For $r=r_*$ the sequences are finite and nothing is lost. The densities are bounded by a common constant. On each interval at a fixed positive distance from the ends they have a common positive lower bound and a common modulus of continuity. Hence the pairs $(\mathcal G,v)$ form a relatively compact set for the convergence in Lemma~\ref{lem:nextloss}.
+\end{lemma}
+\begin{proof}
+The bounds were proved in Section~\ref{sec:escape}, where ``central'' may refer to any fixed positive distance. For the modulus of continuity compare two central points at distance $s$ in the proof of Lemma~\ref{lem:distortion}. Now $\abs{x_j-y_j}\le s\varkappa^j$. The first sum in \eqref{eq:logs} is at most $Cs^\beta$, the terms without a switch are at most $Cs\varkappa^j$, and the bound for the switch after a run that starts at $i$ becomes $C\bigl(s\varkappa^i+\sum_{\nu\ge i}(s\varkappa^\nu)^\beta\bigr)$. It is charged once for each run, so the total is $O(s^\beta)$. The initial density contributes its own modulus of continuity at distances at most $s$, and normalisation cancels in quotients. The graphs are relatively compact in $C^1$, after an affine change of $y$ that fixes the interval. No mass is lost at the ends in a limit, because of the uniform bound.
+\end{proof}
+Fix the constants of the lemma, and let $\mathcal K$ be the set of \emph{all} pairs $(\mathcal G,v)$ at parameters in a closed interval $r'\le r\le r_*$, with $r'<r_*$ fixed and close to $r_*$, with $\mathcal G\in\mathfrak G$ and a probability density $v$ that has these bounds and this modulus of continuity in the interior. With the convergence in Lemma~\ref{lem:nextloss}, and convergence of $r$, $\mathcal K$ is a compact metrisable space. For two initial densities the same constants can be used for both.
+
+Mixtures of pairs, that is, probability measures on $\mathcal K$, define probability measures on the section. Passing from a mixture to its section measure is continuous, so limits of these section measures are again given by mixtures of pairs in $\mathcal K$. A neighbourhood $\abs{h_r}<a$ of the cut has mass at most $Ca$, uniformly over histories. The cut and its preimages under finitely many returns have mass zero.
+
+\subsection{The invariant measure at the threshold}
+At $r=r_*$ the tips lie on the caps, so each side of the cut is mapped onto a full graph. Lemmas~\ref{lem:tree} and~\ref{lem:contract} hold with $t_0=0$, $a_1=1$. Let $\mathcal M$ be the set of probability measures on $\mathcal S_{r_*}$ that are mixtures of pairs in $\mathcal K$ with $r=r_*$. It contains the limits, as $r\uparrow r_*$, of the conditional laws after arbitrary histories, and it contains the laws at $r=r_*$ after finitely many turns. A word of length $n$ defines an interval of $y$, its \emph{cylinder}, on every full graph of a given strip. At $r_*$ its $n$-th image is a full graph.
+
+\begin{lemma}[comparison of cylinders]\label{lem:cylinders}
+Let $r=r_*$. There is a constant $C$ such that for any two graphs of the uniformly $C^{1+\beta}$ class $\mathfrak G$ in the same strip and any word, the lengths of the two cylinders of this word have a ratio between $C^{-1}$ and $C$.
+\end{lemma}
+\begin{proof}
+Let $n$ be the length of the word. In the terminal strip take the label of the cut and pull it back along both graphs through the word. This gives points $\zeta_j,\tilde\zeta_j$, $0\le j\le n$, with equal labels at each time, and $\zeta_n,\tilde\zeta_n$ are on the cut, hence central. By Lemma~\ref{lem:contract}, $\abs{\zeta_j-\tilde\zeta_j}\le C(0.011)^j$, and by Lemma~\ref{lem:slopes} the slopes of the image graphs at these points satisfy $\abs{m_j-\tilde m_j}\le C\eta^j$ with some $\eta<1$. By Lemma~\ref{lem:distortion}, applied on each graph separately, the length of the cylinder is comparable to the reciprocal of the product of the expansions $d_j=D_{m_j}P_y(\zeta_j)$, $j<n$. So it suffices to bound
+\begin{equation}\label{eq:sumlogs}
+\sum_{j<n}\bigl|\log d_j-\log\tilde d_j\bigr| .
+\end{equation}
+
+Outside a neighbourhood of the cut that is defined by labels, the terms are at most $C\eta^{j\beta'}$ for some $\beta'>0$. Near the cut $d_j=\abs{h(\zeta_j)}^{\alpha_*-1}$ times a regular factor, with $\alpha_*=1/\gamma_*$, and closeness of $\zeta_j$ and $\tilde\zeta_j$ says nothing about $\log\abs{h(\zeta_j)}-\log\abs{h(\tilde\zeta_j)}$ when both are much closer to the cut than to each other. The difference is read off from the \emph{next} points. By \eqref{eq:Hexp} with $D(r_*)=0$,
+\begin{equation}\label{eq:nextpoint}
+\alpha_*\log\abs{h(\zeta_j)}=\log H(\zeta_{j+1})-\log B(\zeta_j),
+\end{equation}
+and similarly for $\tilde\zeta_j$. So we need the \emph{relative} difference of the inward distances of $\zeta_{j+1}$ and $\tilde\zeta_{j+1}$ from a cap.
+
+Choose neighbourhoods of the caps defined by labels, so small that a point of a neighbourhood and its next image are in the domain of the functions $H$. This is possible because the caps are exactly the sets of extreme labels. The only preimages of the caps are the caps and the cut, so such a neighbourhood is entered from outside only through a neighbourhood of the cut. Then $\zeta$ and $\tilde\zeta$ enter and leave them at the same times. While they stay there, the inward distances satisfy $H(P\zeta)=l(\zeta)H(\zeta)$ with $l$ positive and Lipschitz. To see this, take $(z,H)$ as coordinates near a cap, where $z$ is any smooth coordinate along it, and write $H_{\rm out}$ for the inward function at the image. The caps are mapped into caps, so $H_{\rm out}\circ P$ vanishes for $H=0$, and
+\[H_{\rm out}\circ P(z,H)=H\int_0^1\partial_H(H_{\rm out}\circ P)(z,tH)\,dt .\]
+By Lemma~\ref{lem:capsmooth} the function $H_{\rm out}\circ P$ has bounded second derivatives, so the integral $l$ is Lipschitz. Near an upper cap it is at least $1.019$, by the expansion of the gap, and near a lower cap it equals $2$, by the normalisation. When the points leave, both distances are bounded below; and they do leave at a time $k\le n$, because $\zeta_n$ and $\tilde\zeta_n$ are on the cut. At that time the logarithms of the distances differ by at most $C(0.011)^k$. Going backwards from $k$ to $i$, each step changes the difference by at most $\abs{\log l(\zeta_\nu)-\log l(\tilde\zeta_\nu)}\le C(0.011)^\nu$. Hence
+\[\bigl|\log H(\zeta_i)-\log H(\tilde\zeta_i)\bigr|\le C\sum_{\nu\ge i}(0.011)^\nu\le C'(0.011)^i .\]
+With \eqref{eq:nextpoint} the terms of \eqref{eq:sumlogs} near the cut are at most $C\eta_1^j$ for some $\eta_1<1$. So the sum is bounded, uniformly in $n$, in the word and in the graphs.
+\end{proof}
+Cylinders have length at most $11\varkappa^n$. So every open set of labels is, up to countably many division points, a countable disjoint union of cylinders, and the comparison extends to open sets of labels and, by regularity of the measures, to all Borel sets of labels.
+
+\begin{proposition}\label{prop:nu}
+There is exactly one measure $\nu\in\mathcal M$ that is invariant under $P=P_{r_*}$. It is ergodic.
+\end{proposition}
+\begin{proof}
+\emph{Existence.} Averages of the first $n$ images of a measure given by the initial densities at $r_*$ have weak limits in $\mathcal M$ by Lemma~\ref{lem:compact}. They are invariant, since neighbourhoods of the cut have uniformly small mass and $P$ is continuous elsewhere.
+
+\emph{All invariant measures in $\mathcal M$ have the same projection to labels.} Let $\bar m$ be the measure on labels, with the strip recorded, that is given by normalised length on two reference graphs, one in each strip. An invariant measure in $\mathcal M$ charges both strips, because both transitions have positive probability. By Lemma~\ref{lem:cylinders} and the bounds of Lemma~\ref{lem:compact} its projection is equivalent to $\bar m$: the upper bound of the densities gives absolute continuity, and the lower bounds on interior intervals, exhausting the interior, give the converse. Let $E$ be a set of labels of positive $\bar m$-measure, invariant up to null sets. Take a density point of $E$ on a reference graph that is not an end point of a cylinder. In its cylinders the relative length of the complement of $E$ tends to zero, because a cylinder that contains the point lies in a centred interval of at most twice its length. Follow these cylinders to their terminal strips, and take a subsequence for which this is always the same strip. By Lemma~\ref{lem:distortion} normalised length on a cylinder is transported to a density with a uniform lower bound on each interior interval. So the complement of $E$ has length tending to zero in each interior interval of the terminal graphs. If two end pieces of length $\eps$ are left out, its $\bar m$-measure in that strip is at most $C(2\eps+o(1))$ by Lemma~\ref{lem:cylinders}, where the last term tends to zero for fixed $\eps$ as the length of the cylinders decreases. As $\eps$ is arbitrary, the measure is zero. Each strip is mapped onto both strips, so the complement is null in both. Hence the projection of every invariant measure in $\mathcal M$ is ergodic. Two equivalent ergodic measures are equal. Call the common projection $\bar\nu$.
+
+\emph{Lifting.} Let $\nu_1,\nu_2$ be invariant with projection $\bar\nu$. Couple them so that labels and strips agree. By Lemma~\ref{lem:contract} the distance of almost every pair after $n$ returns is at most $C(0.011)^n$, so by invariance the integrals of every continuous function agree, and $\nu_1=\nu_2$. If $\nu$ had an invariant set of intermediate measure, the normalised restrictions to it and to its complement would project to invariant measures absolutely continuous with respect to $\bar\nu$, hence to $\bar\nu$, and they would be equal by the same argument, a contradiction.
+\end{proof}
+The proposition concerns measures in $\mathcal M$. There are other invariant measures, for instance those carried by periodic orbits. The measure $\nu$ does not depend on the initial density, because for two densities the same class $\mathcal M$ can be used.
+
+Define
+\begin{equation}\label{eq:ell}
+\ell=\lim_{a\downarrow0}\frac1{2a}\int_{\abs{h_{r_*}}<a}\bigl(b_+(w(\zeta))+b_-(w(\zeta))\bigr)\,d\nu(\zeta),
+\end{equation}
+where $w(\zeta)$ is the point of the cut on the curve $o=$ const through $\zeta$. Represent $\nu$ as a mixture of pairs $(\mathcal G,v)$ and change to the variable $h_{r_*}$ on each graph. The common modulus of continuity shows that the limit exists and equals the mean of $\mathsf L(\mathcal G,v)$. So this mean does not depend on the representation. By the bounds in Lemma~\ref{lem:compact}, $0<\ell<\infty$.
+
+\subsection{Proof of Theorem~\ref{thm:D}: the number of turns}
+Let $\mu_j$ be the law of the position after $j$ turns, conditional on $N>j$, and let $q_j=\Pr(N=j+1\mid N>j)$. By Section~\ref{sec:escape}, applied with the bounds of the given density, $cp\le q_j\le Cp$ if $\delta$ is small enough. The conditional probabilities $q_j$ may vary with $j$, and we do not show that they converge. Their averages do.
+
+\begin{lemma}\label{lem:blocks}
+For $r\uparrow r_*$ and any blocks of consecutive turns $k\le j<k+n$ with $n\to\infty$ and arbitrary $k=k(r)\ge0$,
+\[\frac1n\sum_{j=k}^{k+n-1}\frac{q_j}p\to\ell .\]
+\end{lemma}
+\begin{proof}
+The averages $\frac1n\sum\mu_j$ are given by probability measures $\mathsf m_r$ on the compact space $\mathcal K$. Consider a sequence $r\uparrow r_*$ for which these mixtures converge weakly, to $\mathsf m$. For a continuous function $\psi$ with $\abs\psi\le1$, deleting the orbits that are lost at the next turn and normalising again changes an expectation by at most $2Cp$. So
+\[\Bigl|\frac1n\sum_j\Bigl(\int\psi\circ P_r\,d\mu_j-\int\psi\,d\mu_j\Bigr)\Bigr|\le\frac2n+2Cp,\]
+where $P_r$ is extended a little beyond the caps. Outside any neighbourhood of the cut $P_r\to P_{r_*}$ uniformly, and such neighbourhoods have uniformly small mass. Hence the limit of the section measures is invariant under $P_{r_*}$. It is in $\mathcal M$, so it is $\nu$.
+
+The averages of $q_j/p$ are the integrals over $\mathsf m_r$ of the function $\frac1p\Pr(\text{the next turn is lost})$, taken at the parameter $r$ on the pairs of $\mathcal K$ that belong to this $r$. Here both the function and the measure vary. By Skorokhod's representation theorem there are random pairs with the laws $\mathsf m_r$ that converge almost surely to a random pair with the law $\mathsf m$. Along them the functions converge almost surely to $\mathsf L$ by Lemma~\ref{lem:nextloss}, and they are bounded by $C$. So the averages of $q_j/p$ converge to the mean of $\mathsf L$ with respect to $\mathsf m$, which is $\ell$ whatever the mixture $\mathsf m$ of $\nu$ is. As every sequence has such a subsequence, the lemma follows. Weak convergence of the section measures alone would not be enough, because the loss is decided on a set whose width tends to zero.
+\end{proof}
+
+For $s>0$ and $n=\lfloor s/p\rfloor$ the lemma gives
+\[\log\Pr(N>n)=\sum_{j<n}\log(1-q_j)=-\sum_{j<n}q_j+O(np^2)\to-s\ell .\]
+So $pN$ converges in distribution to an exponential variable of rate $\ell$. By \eqref{eq:thmC} all moments of $pN$ are uniformly bounded, so all of them converge:
+\[p^a\,\E N^a\to\Gamma(1+a)\,\ell^{-a}\qquad(a>0).\]
+With $a=1$ this gives $\E N\sim1/(\ell p)$ and the limit law for $N/\E N$. No independence of successive turns and no rate of mixing has been used.
+
+\subsection{Proof of Theorem~\ref{thm:D}: the elapsed time}
+Let $\mathsf T_r(\zeta)$ be the duration of the return, $\bar{\mathsf T}=\int\mathsf T_{r_*}\,d\nu$, and $\Theta=\sum_{j<N}\mathsf T_r(\zeta_j)$ the time until the orbit has left, where $\zeta_j$ is the position after $j$ turns. By Lemma~\ref{lem:holder}, $\mathsf T_r\le C(1+\abs{\log\abs{h_r}})$, and the projected densities are bounded. So for every $q>0$
+\begin{equation}\label{eq:roofmoments}
+C_q=\sup_{r,j}\int\mathsf T_r^{\,q}\,d\mu_j<\infty,
+\end{equation}
+and the part of the integral over $\abs{h_r}<a$ tends to zero with $a$, uniformly.
+
+\emph{The mean.} The measures $p\sum_j\Pr(N>j)\mu_j$ have total mass $p\,\E N\to1/\ell$. After normalisation they are probability measures in the class considered in Lemma~\ref{lem:blocks}, and they are invariant up to an error $2/\E N$, by telescoping. So the normalised measures converge weakly to $\nu$, and the original ones to $\nu/\ell$. By \eqref{eq:roofmoments}, $p\,\E\Theta\to\bar{\mathsf T}/\ell$.
+
+\emph{The ratio $\Theta/N$ tends to $\bar{\mathsf T}$ in probability.} Let $\mathsf Q=\frac1N\sum_{j<N}\delta_{\zeta_j}$, a random probability measure. For a continuous function $0\le\psi\le1$ and $\eta>0$,
+\begin{equation}\label{eq:occupation}
+\E\,\mathsf Q(\psi)\le\Pr(pN<\eta)+\frac p\eta\sum_j\Pr(N>j)\int\psi\,d\mu_j .
+\end{equation}
+Let $\mathsf Q_*$ be a limit in distribution of $\mathsf Q$ along a sequence $r\uparrow r_*$. By \eqref{eq:occupation} its mean $\E\mathsf Q_*$ satisfies $\E\mathsf Q_*(\psi)\le1-e^{-\ell\eta}+\nu(\psi)/(\ell\eta)$, first for continuous $\psi$ and then, because $\nu$ is regular, for indicators of $\nu$-null sets. Letting $\eta\to0$ shows that $\E\mathsf Q_*$ is absolutely continuous with respect to $\nu$. In particular $\mathsf Q_*$ gives no mass to the cut, almost surely. $\mathsf Q$ is invariant up to an error $2/N$, and $P_r\to P_{r_*}$ uniformly outside each neighbourhood of the cut. Testing with a countable dense set of continuous functions shows that $\mathsf Q_*$ is almost surely invariant under $P_{r_*}$. Then $\E\mathsf Q_*$ is an invariant measure absolutely continuous with respect to the ergodic measure $\nu$, so it equals $\nu$. Since $\nu$ is an extreme point of the set of invariant measures, $\mathsf Q_*=\nu$ almost surely. So $\mathsf Q\to\nu$ in probability. To replace a bounded continuous function by the unbounded function $\mathsf T_r$, restrict to $pN\ge\eta$, estimate the contribution of $\abs{h_r}<a$ by \eqref{eq:occupation} and \eqref{eq:roofmoments}, and let first $a$ and then $\eta$ tend to zero.
+
+Therefore $p\Theta$ converges in distribution to an exponential variable with mean $\bar{\mathsf T}/\ell$.
+
+\emph{All moments.} Let $q\ge1$. Minkowski's inequality, applied to the terms $\mathsf T_r(\zeta_j)\mathbf 1_{\{N>j\}}$, gives
+\[\norm{p\Theta}_{L^q}\le p\,C_q^{1/q}\sum_{j\ge0}\Pr(N>j)^{1/q}\le\frac{p\,C_q^{1/q}}{1-(1-cp)^{1/q}}\le\frac{q\,C_q^{1/q}}c .\]
+The bound is uniform in $r$ and includes the last turn. Taking $q$ larger than a given $a>0$ we get uniform integrability of $(p\Theta)^a$ and
+\[p^a\,\E\Theta^a\to\Gamma(1+a)\,\bigl(\bar{\mathsf T}/\ell\bigr)^a .\]
+The additional time to reach fixed small balls about $C_\pm$ has mean $O(1+\abs{\log\delta})$ by Section~\ref{sec:escape}. So it does not change the asymptotic mean or the limit in distribution.\qed
+
+\begin{remark}[no clustering factor]\label{rem:index}
+In the theory of rare events the rate of the exponential law can be smaller than the mass of the small set by a factor, the extremal index, if orbits return to the set after few steps. One might expect such a factor here, since the lost orbits pass next to a saddle cycle, where orbits linger. But the small set lies at the cut, not at the cycle.
+
+Let $r=r_*$, identify the sections by the coordinates $(x,y)$, and let $A_\delta$ be the union of the lost intervals of all graphs at the parameter $r_*-\delta$. It lies in the central part of the strips. The calculation of Lemma~\ref{lem:nextloss}, made on each fixed graph at the threshold with the \emph{moved} set $A_\delta$, gives $\nu(A_\delta)\sim\ell p$. Fix $j\ge1$. As $\delta\to0$, the first $j$ images of $A_\delta$ under $P_{r_*}$, defined up to a set of measure zero, converge to the tips and then to points of the caps. These are away from the cut, so no point of $A_\delta$ returns to $A_\delta$ after $j$ turns if $\delta$ is small enough, depending on $j$. For every $j$, the cylinders of length $j$ that meet $A_\delta$ have a total length $O(p+\varkappa^j)$ on each graph, and by Lemma~\ref{lem:distortion} at most a fraction $Cp$ of each is mapped into $A_\delta$. Hence
+\[\nu\bigl(A_\delta\cap P^{-j}A_\delta\bigr)\le Cp\,(p+\varkappa^j).\]
+The sum over $J\le j\le n$ is $O(np^2+p\varkappa^J)$. If $np\to0$, let first $\delta\to0$ and then $J\to\infty$: the sum over $1\le j\le n$ is $o(p)$. This explains why $\ell$ contains no such factor. It is not used in the proof, and it says nothing about the spectrum or the rate of escape at a fixed $r<r_*$.
+\end{remark}
+
+\begin{remark}[the sampling]
+The proof uses that the initial densities are bounded above and below and equicontinuous, uniformly as $r\uparrow r_*$. The bounds alone are not enough. Start from the uniform distribution, to which the theorem applies, and choose $s_0>0$. On one sequence $r\uparrow r_*$ multiply the density by $1+\mathbf 1_{\{pN>s_0\}}$ and normalise; on another sequence leave it unchanged. For an exponential variable $X$ of rate $\ell$ the mean of $X\mathbf 1_{\{X>s_0\}}$ is $(s_0+1/\ell)e^{-\ell s_0}$. So on the first sequence the limit of $p\,\E N$ is larger by $s_0e^{-\ell s_0}/(1+e^{-\ell s_0})$ than on the second, although all densities have common bounds. Smoothness at each $r$ does not help: replace the indicator by smooth functions with values in $\iv01$ whose distance from it in $L^1$ tends to zero. As the second moments of $pN$ are bounded, the Cauchy--Schwarz inequality shows that the limits of the means do not change. The oscillation is a property of the sampling.
+\end{remark}
+
+\begin{remark}[the constant]
+We have no proved numerical value of $1/\ell$. Numerically, $(r_*-r)^{\gamma_*}\,\E N$ is about $10^2$ for one way of restarting orbits on a curve. This way of sampling does not satisfy the hypotheses of Theorem~\ref{thm:D}, and the number is not a bound.
+\end{remark}
+
+\section{An explicit lifetime}\label{sec:finite}
+In this section $r=24.0578$ exactly. We prove Theorem~\ref{thm:E} by estimating the widths of the two lost intervals and the largest possible density of surviving orbits near them. The initial curves are the curves $o=$ const, and all graphs below are images of pieces of them after finitely many surviving turns. Such a graph is a curve of class $C^1$ whose slope is Lipschitz, and smooth except at finitely many points, because $g_0$ is piecewise cubic.
+
+\subsection{The width of the lost intervals}
+\begin{proposition}[computed]\label{prop:sharp}
+At $r=24.0578$: $0.0001629<D<0.0001834$. On the image of the lost intervals the derivative in Proposition~\ref{prop:strip}(c) lies in $\iv{0.344}{0.385}$, and the derivative $\Dm$ of $H_q$ along image graphs lies in $\iv{1.214}{1.316}$ in modulus. The point $w=1$ of the unstable branch has $u\in\iv{0.99874}{0.99876}$, $v\in\iv0{0.0022}$, $z\in\iv{0.08605}{0.08606}$.
+\end{proposition}
+
+Use the passage of Section~\ref{sec:passage} with entrance at time $3/8$. Along a full graph let $\tau$ be the distance in $y$ from the cut and let $U,V,W$ be the derivatives of $u,v,z$ with respect to $y$ along the image of the graph. Let $S$ be the duration of the passage and $R=A/U$. During a passage
+\begin{equation}\label{eq:integrals}
+\int z\,dt<3.31,\qquad\int\abs v\,dt<0.073,\qquad\int\abs u\,dt<0.15 .
+\end{equation}
+For the first use the entry value $z<8.46$ from Proposition~\ref{prop:strip}(b) and integrate $\dot z\le2.25\abs u-bz$; for the second use $\abs v\le0.022z$; for the third solve the equation for $u$ backwards from the exit, with $\lambda-kz\ge8$ and forcing at most $2.64\abs v$, so that $\int\abs u\le(1+2.64\int\abs v)/8$. Inserting the second and the third inequality into the first gives $\int z\,dt<3.299$, and then the other two follow. Since $B/A=V/U-(W/U)(C/A)$,
+\[\frac{d}{dt}\log R=-b+\Bigl(kz\frac WU+Z_v\Bigr)\frac CA+kx\frac WU ,\]
+and by \eqref{eq:integrals} the integral of the modulus of the last two terms is below $0.085$. Hence, with $78<A<104$ and $3.55<U<4.61$ at the entrance,
+\begin{equation}\label{eq:Rbounds}
+15.4\,e^{-bt}<R(t)<32\,e^{-bt},\qquad0.97\,e^{\lambda t}<U(t)<4.86\,e^{\lambda t}.
+\end{equation}
+Differentiating the exit condition gives
+\begin{equation}\label{eq:implicit}
+\Bigl|\frac{d\tau}{dS}\Bigr|=\frac{\abs{\dot u}}{U(S)},\qquad\Bigl|\frac{dz_{\rm exit}}{dS}\Bigr|=R(S),
+\end{equation}
+and since $7.5<\abs{\dot u}\le\lambda$ at the exit, integration from $S=\infty$ gives $0.14\,e^{-10.66S}<\tau<1.04\,e^{-10.64S}$.
+
+At the end of the lost interval the image is on the cap. We first bound the interval with the coarse constants of Section~\ref{sec:returns}.
+
+\emph{The lost interval is close to the cut.} The distance in $y$ of the image from the tip is $D$ divided by an average of the derivative of $H_q$, so it is at most $0.0002064/0.93<0.000222$ by Propositions~\ref{prop:gap} and~\ref{prop:caps}. At the entrance a cut point has $\abs u<0.4\cdot0.028=0.0112$, by Lemma~\ref{lem:region}, and $u$ increases along a graph at a rate of at most $4.61$. At an end of the entrance band follow the curve $o=$ const through this point outwards to the lower or upper edge of the rectangle in Proposition~\ref{prop:strip}(b). By the first statement there the curve stays in the rectangle, with slopes between $0.56$ and $1.60$. The edge is less than $0.000057$ away in $y$, and there $\abs u>0.035$. So on each side of the cut the part of the graph in the entrance band has a projected length of more than $(0.035-0.0112)/4.61-0.000057>0.005$. This part is expanded by more than $2.11$, so its image is longer than $0.000222$. Hence the lost interval lies in the entrance band, is shorter than $0.000222/2.11$, and on it $\abs u<0.0112+4.61\cdot0.000222/2.11<0.012$ at the entrance.
+
+\emph{The exit points are in the range of Proposition~\ref{prop:sharp}.} From $w=1$ to the exit $\dot u\ge8u-2.64\abs v>7.49$, since $u\ge0.99874$ and $\abs v\le0.022\cdot8.5$. So the branch reaches $u=1$ within time $0.00018$ after $w=1$, and the unstable exit point has $0.085<z<0.087$. By the derivative $0.304$ in Proposition~\ref{prop:strip}(c) the exit points of the lost interval differ from it in $z$ by less than $0.000222/0.304$, so they have $z\in\iv{0.080}{0.095}$ and $\abs v\le0.022z<0.0022$. On the image of the interval $x$ changes by at most $1.6\cdot0.000222<0.0004$. These are the boxes on which \file{finite/sharp.cpp} proves its bounds.
+
+\emph{Sharper bounds.} Now Proposition~\ref{prop:sharp} applies, and the distance of the cap from the tip lies between $0.0001629/1.316$ and $0.0001834/1.214$. From $R=\dot u\,W/U-\dot z$ there, with $\abs{\dot u}<0.235$ and $\abs{xy}<0.002$, and from the bound $0.085$ for the variation of $\log R+bt$, one gets $20.4<R(t)\,e^{bt}<24.8$ along these passages. By \eqref{eq:implicit} the distance from the tip equals the integral of $R$ from $S$ to $\infty$ times a derivative in $\iv{0.344}{0.385}$. So the passage time at the end of the lost interval satisfies
+\begin{equation}\label{eq:edges}
+3.662<S<3.853,\qquad\text{hence}\qquad1.9\cdot10^{-19}<\tau<1.3\cdot10^{-17}.
+\end{equation}
+Each of the two lost intervals on every full graph has a length in this range.
+
+\subsection{The density of surviving orbits}
+For the density along a full graph after any number of turns let $\mathcal H$ be the modulus of its logarithmic derivative and $\mathcal M$ the modulus of the derivative of the slope, both with respect to projected length. The transported density is Lipschitz and, like the slope, smooth except at finitely many points, so bounds for these derivatives can be integrated. Fix the slope at the start of a turn. Let $g$ and $h$ be bounds for the derivatives, per unit \emph{image} length, of the logarithm of $\Dm P_y$ and of the image slope along the turn; let $a$ bound the derivative of $\log\Dm P_y$ in the slope; and let $D_P$ be a lower bound for $\Dm P_y$. Then
+\begin{equation}\label{eq:density}
+\mathcal M'\le h+0.011\,\frac{\mathcal M}{D_P},\qquad\mathcal H'\le g+\frac{\mathcal H+a\mathcal M}{D_P}.
+\end{equation}
+
+\begin{proposition}[computed]\label{prop:growth}
+At $r=24.0578$, outside the entrance band, \eqref{eq:density} holds with $a=0.42$, $g=G$, $h=2.6\,G$ and the values of Table~\ref{tab:growth}. The derivative of the entry data satisfies $E<5260$, and for the flight from the exit face $G<11121$ and $a<0.37$. The curvature of the initial curves is less than $1$.
+\end{proposition}
+So $G$ bounds the derivative of the logarithm of the expansion, and $2.6\,G$ that of the image slope, both per unit of projected image length. The meaning of $E$, and how the bounds are computed, is explained in Appendix~\ref{app:growth}.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lrr@{\qquad}lrr@{}}
+\toprule
+ordinates&$D_P$&$G$&ordinates&$D_P$&$G$\\
+\midrule
+$-6.05$ to $-4$&1.038&265&$-0.7714$ to $-0.7$&6.025&73723\\
+$-4$ to $-2$&1.071&1140&$-0.7$ to $0$&1.958&23146\\
+$-2$ to $-1$&1.588&11752&$0$ to $3$&1.074&1845\\
+$-1$ to $-0.9$&4.097&24619&$3$ to $4.795$&1.010&179\\
+$-0.9$ to $-0.8313$&6.116&73609\\
+\bottomrule
+\end{tabular}
+\caption{Lower bounds for the expansion and upper bounds for the logarithmic derivative of the expansion per unit image length, at $r=24.0578$.}\label{tab:growth}
+\end{table}
+
+\begin{lemma}\label{lem:central}
+For a surviving turn through the entrance band \eqref{eq:density} holds with $a=1.2$ and
+\[(g,h,D_P)=\begin{cases}(185000,\,50000,\,23)&\text{if }S>0.5,\\(13000,\,30000,\,2.11)&\text{if }S\le0.5.\end{cases}\]
+\end{lemma}
+\begin{proof}
+Write $p_1=B/A$, $p_2=C/A$, let $J=5260/20=263$, and let $d_0=A/\abs{\dot u}$ at the exit, so $\abs{dz}=d_0\abs{dy}$ on both exits. With the incoming slope fixed, the derivatives of $\log A$, $p_1$, $p_2$ at the entrance with respect to $y$ are at most $J$: $A>78$, the linear change of coordinates has row norms below $2$, and $\abs{p_1}<0.16$, $\abs{p_2}<0.04$.
+
+During the passage the variation of $(p_1,p_2)$ at fixed time is at most
+\begin{equation}\label{eq:Zbound}
+Je^{-14t}+0.025\,U(t)
+\end{equation}
+in the maximum norm. Indeed the equations for the ratios are damped at a rate of at least $14$, by the diagonal terms minus the moduli of the off-diagonal ones, while the variation of the state contributes at most $0.5\,U$ to each equation, and $U$ grows at a rate above $7$. The variation of $\log A$ at fixed time is then at most $J+\int(0.30\,U+4(Je^{-14t}+0.025U))dt\le1.3J+0.058\,U(S)$.
+
+At the exit add the correction for the change of the exit time, $\abs{\dot A/A}\,U/\abs{\dot u}$ with $\abs{\dot A/A}<8.1$, and the variation of $\log\abs{\dot u}$ along the face, less than $1$ per unit of $z$. Divide by $d_0>78/11.2$ and use $U/d_0\le11.2/R$. For survivors $S\le4.1$ by \eqref{eq:edges}, so $1/R<3700$ by \eqref{eq:Rbounds}. The logarithmic derivative of $d_0$ per unit of $z$ is at most $J+50000$, and that of the final $p_2$, using $\abs{\dot p_2}<1.2$, is at most $J+6000$. If $S\le0.5$, then $1/R<1$, and $50000$ and $6000$ are replaced by $20$ and $2$.
+
+Combine with the flight from the face, whose expansion is at least $0.304$:
+\[g\le11121+\frac{50263+0.37\cdot6263}{0.304}<185000,\qquad h\le2.6\cdot11121+\frac{6263}{0.304}<50000,\]
+where the derivative of the image slope in $p_2$ is below $1$. Indeed it is the determinant of the map from the coordinates $(v,z)$ on the face to the section, divided by the square of the expansion. As the divergence is $-41/3$, the determinant has the modulus $(a_1-a_2)\abs{\dot u}\,e^{-41T/3}/\abs{\dot z_{\rm out}}$, and divided by $0.304^2$ this is less than $3.232\cdot11.2\,e^{-41/6}/(10\cdot0.304^2)<0.0422$, because $T>\frac12$ and $\abs{\dot z_{\rm out}}>10$. For $S\le0.5$ the same formulas give $13000$ and $30000$. For the derivative in the incoming slope compare two slopes at one point. The ratios differ by at most $0.32$ at the entrance and approach each other at the rate $14$, so the two areas have a ratio of at most $\frac{104}{78}e^{4\cdot0.32/14}$, and the two expansions a ratio below $\frac{104}{78}e^{4\cdot0.32/14}\cdot\frac{0.462}{0.304}<2.24$. The expansion is an affine function of the slope on $\iv{0.56}{1.60}$, so $a\le(2.24-1)/1.04<1.2$. Finally $D_P\ge2.11\,e^{4.8S}$, which exceeds $23$ for $S>0.5$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:E}}
+For uniform area the initial densities along $o=$ const are constant, so $\mathcal H=0$ and $\mathcal M<1$ at the start. By induction
+\begin{equation}\label{eq:induct}
+\mathcal M\le200000,\qquad\mathcal H+\tfrac12\mathcal M\le240000
+\end{equation}
+after every number of surviving turns. For the first, $2.6\cdot74000+0.011\cdot200000<200000$ and Lemma~\ref{lem:central}. For the second, on each row of the table $\mathcal H'+\frac12\mathcal M'\le2.3\,G+240000/D_P<240000$. For the entrance band the two cases are
+\[13000+15000+\frac{382000}{2.11}<240000,\qquad185000+25000+\frac{382000}{23}<240000,\]
+since $(1.2+0.011/2-0.5)\cdot200000<142000$.
+
+Suppose that the normalised density on a full graph equals $v$ at some point of a lost interval. The distance from there to the ends exceeds $1$. The density is at least $v\,e^{-240000\abs{y-y_0}}$ on a unit interval on each side, so $1\ge2v(1-e^{-240000})/240000$, and $v<120001$. The next turn is lost with conditional probability at most $120001\cdot2\cdot1.3\cdot10^{-17}<3.13\cdot10^{-12}$, for every sequence of strips visited and every initial curve $o=$ const. (It is not a bound conditional on a further selection of the starting ordinate.) Therefore
+\begin{align*}
+\E N&=\sum_{n\ge0}\Pr(N>n)\ge\frac1{3.13\cdot10^{-12}}>3.19\cdot10^{11},\\
+\Pr(N>10^9)&\ge1-10^9\cdot3.13\cdot10^{-12}=0.99687 .
+\end{align*}
+The inequality in the first bound for the loss is strict, so $\Pr(N>10^9)>0.99687$. Each turn lasts more than $0.5$, which gives the bound for the time.
+
+For the finiteness we need a positive lower bound of the density near the cut. The logarithm of the expansion at any surviving point is between $0$ and $40$, by the bound $\Dm P_y<36$ of the regular part (Appendix~\ref{app:tests}) and $0.462\cdot104\,e^{8.1\cdot4.1}/7.5<e^{40}$ for the entrance band. Compare the densities at two points of a full graph by going back at most $1500$ turns. The expansions change the logarithm of their ratio by at most $60000$. If there are earlier turns, the two points are then at a distance of at most $11/1.01^{1500}$, and by \eqref{eq:induct} the ratio of the densities there is at most $e$. So every normalised density is at least $e^{-60001}/11$, the conditional probability of a loss is at least $e^{-60001}\cdot3.8\cdot10^{-19}/11$, and $\E N$ is finite. This upper bound is of no practical use; a realistic one would need finer control of long histories.\qed
+
+\section{Validated integration}\label{sec:kernel}
+All computed statements are obtained by a first program (\file{crisis}, \file{range}, \file{finite}) that encloses solutions of \eqref{eq:lorenz} and their derivatives in boxes. A second program (\file{second}), with a different representation of numbers, a different remainder estimate, a different propagation and a different event search, proves again what is used of Propositions~\ref{prop:cycle}--\ref{prop:strip}, \ref{prop:sink} and~\ref{prop:wide} for Theorems~\ref{thm:A}--\ref{thm:D}. The computations for Theorem~\ref{thm:E} (Propositions~\ref{prop:sharp} and~\ref{prop:growth}) have been made with the first program only. The mathematical reduction is common to both; Appendix~\ref{app:second} says what the comparison means. The second program alone proves \eqref{eq:tight}, using $405$-bit arithmetic; the first program gives $24.0579003875<r_*<24.0579003885$.
+
+\subsection{Steps}
+A box of initial data is a product of intervals in the starting coordinates and in $r$. The state has a fourth coordinate, the constant $r$. For a step of length $h$ from an enclosure $\mathsf B$ of the state the program looks for a box $\mathsf W$ such that $\mathsf B+[0,h]X(\mathsf W)$ lies strictly inside $\mathsf W$; otherwise it halves $h$. Then the solution stays in $\mathsf W$ during the step. The Taylor coefficients of the solution are computed by the recursion for products, with all derivatives in the four starting coordinates, up to order $N-1$ on $\mathsf B$ and at order $N$ on $\mathsf W$ for the remainder. For the derivatives the remainder contains the derivative of the flow up to an intermediate time. Each of its entries is at most $\exp(h\sup_{\mathsf W}\norm{DX}_\infty)$. The program tests a rounded product for $h\sup\norm{DX}_\infty\le2$. The exact product is therefore at most $2+2^{-50}$, and the exponential is below $8$, the factor that is used.
+
+The state is stored as a centre plus a sum of generators with coefficients in $\iv{-1}1$, and so is each column of the derivative. The centre is moved by the Taylor polynomial, the generators by the interval derivative of the step. In the main configuration a generator is multiplied by the midpoint matrix $A_{ij}$ of the interval matrix $L_{ij}$, and
+\[\sum_js_j\bigl(\sup\abs{L_{ij}-A_{ij}}+2^{-48}\abs{A_{ij}}\bigr)+10^{-290}\]
+is added as a new independent error, $s_j$ being the sum of the moduli of the $j$-th entries of the generators. In the repeated runs the generators are multiplied in interval arithmetic.
+
+\subsection{First hits}\label{sec:events}
+The program must find the \emph{first} downward crossing. It keeps this invariant: \emph{no orbit of the box has crossed the section downwards since the start}. For a start on the section the vertical speed is certified negative on the first quarter of the first step, so the start itself is not counted; other starts are below the section. A step whose enclosure touches the section is divided into quarters. On each quarter either the section is excluded by height, or the sign of $\dot z$ is certified. A quarter on which neither can be done makes the box fail. A downward crossing is accepted only after a step end at which the whole box is above the section. From the first possible downward crossing on, all possible crossing times are collected until a step end at which the whole box is below the section, and a quarter with a possible upward crossing in between makes the box fail. By continuity each orbit of the box crosses downwards in the collected time, and it cannot have done so twice or earlier. The times are narrowed by interval Newton steps. A box that fails is divided; the program ends with an error if the prescribed depth is exceeded.
+
+With $J$ the derivative at fixed time, the derivative at the hit is $J_i-X_i(J_z-J_r)/X_z$ for $i=x,y$, where $J_r$ is present because the section $z=r-1$ moves with $r$. To avoid cancellation near the strong contraction, the program also transports $\mathsf w=X\times V$ for each variation $V$. If the derivative of a step is $L$ in space and has the column $\mathsf p$ for $r$, then
+\begin{equation}\label{eq:cofactor}
+\mathsf w'=\cof(L)\,\mathsf w+(LX)\times\mathsf p\,\delta r,
+\end{equation}
+because $LX$ is the field at the end of the step. At the hit the components of the variation in the section are $(\mathsf w_y+X_x\delta r)/X_z$ and $(X_y\delta r-\mathsf w_x)/X_z$. So there are two enclosures of the same derivative. The second program intersects them. The first program does not: \file{crisis} uses the first one, and \file{range} takes $\Dm P_y$ from the first one, and the image slope and the derivative of the offset from the second.
+
+\subsection{Covers}
+A cover of a region starts with one box, or a fixed list of adjacent boxes, and bisects a box when a test fails. The two halves share the midpoint, so the accepted boxes cover the region. A run succeeds only if every box is accepted. Regions that are treated by different tests meet at the same stored numbers, or overlap; the joins are listed in Appendix~\ref{app:joins}.
+
+The slopes need only be tested at the two ends of the cone, because $\Dm P_y$ is affine in $m$, and the image slope is a quotient of affine functions with a positive denominator, hence monotone in $m$. At the point where the cone jumps, a box that may touch it is tested with the larger cone at the start and the smaller cone at the image.
+
+\subsection{Numerical estimates}\label{sec:numerics}
+Figures~\ref{fig:section} and~\ref{fig:lifetime} and the values of $\E N$ quoted in the introduction come from floating-point programs and are not used in any proof. The estimates of $\E N$ compute the two lost widths in $42$-digit arithmetic and the density of long-lived orbits from a one-dimensional approximation with $8192$ cells. Changing the mesh, the reference curve and the projection altered them by less than $0.05\%$. The local slope between consecutive points of Figure~\ref{fig:lifetime} rises from $3.734$ between distances $0.2$ and $0.1$ to $3.99381$ between $2\cdot10^{-5}$ and $10^{-5}$. So at the distances accessible to direct simulation the apparent exponent is smaller than $\gamma_*$.
+
+\section{Discussion}\label{sec:discussion}
+The change at $r_*$ is sharp in the parameter and hard to see in any single run. Just below it an orbit usually stays in the chaotic region for an extremely long time. How long it has already stayed says almost nothing about when it will leave. To be precise, choose the starting points as in Theorem~\ref{thm:D} and count turns in units of $(r_*-r)^{-\gamma_*}$. Given only that the orbit has survived a fixed number of these units, the number that remains has the same exponential limit distribution as $r\uparrow r_*$. The steepness comes from the origin. The exponent $\gamma_*$ is a ratio of two eigenvalues at this equilibrium, which the lost orbits pass very closely just before they leave.
+
+Several questions remain open here. We have no proved value for the constant $1/\ell$ and no rate for the convergence in Theorem~\ref{thm:D}. Theorem~\ref{thm:E} concerns one parameter; its lower bound for the mean lifetime is about six orders of magnitude below the numerical value. The set $\Lambda_r$ is continued only to $r=\rtop$, so its relation to the classical attractor at $r=28$ is not settled by our proof. We do not describe typical orbits at $r_*$ itself, or the fate of orbits that start far from the strips. All results are for $\sigma=10$, $b=8/3$.
+
+\subsection*{Programs and data}
+The programs, their complete output and a checker are supplied with this paper, in one archive: \href{https://doi.org/10.5281/zenodo.25737945}{doi:10.5281/zenodo.25737945}, also at \url{https://github.com/ipitchford/lorenz-permanent-chaos-threshold}. \file{run\_all.py} compiles and runs everything and checks the output; \file{check\_records.py} checks the stored output without recomputing. The file \file{README.md} gives the commands and running times. This paper and the programs are released under CC0~1.0.
+
+\appendix
+\section{What the computed tests have to prove}\label{app:tests}
+This appendix lists, for each proposition marked ``computed'', the program and function that test it, the domain covered, and the inequality. Paths are relative to \file{src/}. ``Program'' in the last column means that the program stops with an error unless the inequality holds. ``Record'' means that the program prints an enclosure of the quantity over all accepted boxes, and \file{checks.py} requires the inequality of the printed numbers. A comparison in \file{checks.py} is made in exact fractions, after the printed number has been moved by a relative $10^{-12}$ in the unfavourable direction. This is far more than the error of printing (at least $15$ digits in the programs concerned; at least $13$ in a few lines of the second program). Every stored record contains digests of the program, of all source files and of the output. In each record the number, the order and the form of the lines are fixed; every bound of a statement below that is printed there is compared; and the counts of accepted and tried boxes must fit the bisection tree. A record that has been altered consistently within the bounds cannot be recognised as such. Only a new run shows that the numbers come from the programs.
+
+\subsection{Neighbourhood of the cycle, the gap, and the caps}
+Program \file{crisis/run.cpp}, Taylor degree $18$. A second run uses degree $20$, a step ceiling $3/256$ in place of $1/64$, and interval multiplication of the generators.
+
+\begin{tests}
+\T table \eqref{eq:table}, duration, residual at the centre&\file{cycle.hpp}, \file{crossing}; one box&$\abs s\le.00075$, $\abs u\le.00045$, $r\in\Rs$&record\nr
+\T side conditions; $\abs{g_s}\le.001$; $1.9\le g_r\le2.6$; $L>1$&same&same&program\nr
+\T $L\in\iv{1.02774}{1.03093}$; position of $p$; $\abs S<.0000111$&same&same&record\nr
+\T $A\in\mathcal N$; $D'<0$; signs of $D$ at both ends&\file{cycle.hpp}, \file{tip}, \file{crossing}&$r\in\Rs$; end points&program\nr
+\T bounds of $D$, $D'$, $q$ and $A$ in Prop.~\ref{prop:gap}&same&same&record\nr
+\T signs of $D$ at $24.0579003875$, $24.0579003885$ by \eqref{eq:refined}&\file{crossing}, last loop&exact rational $r$&program\nr
+\T \eqref{eq:tight}, and the bounds of $\gamma_*$&\file{second/tight.py}; $\gamma_*$ also in \file{scalars.py}, \file{exponent}&exact decimal $r$&both\nr
+\T $\abs{g(0,r_0)}<1.2\cdot10^{-6}$, $\abs g<.00031$, tangent multiplier; ordinates after a loss; \eqref{eq:cycleout}; $g_0$ in Remark~\ref{rem:untrimmed}&\file{scalars.py}, \file{cycle}&numbers&program\nr
+\T wide chart: $\abs S<.000099$, $L\in\iv{1.019}{1.039}$, $\abs{g_s}\le.01$ (no bound for $g_r$ is claimed here); the sides are mapped outwards, $U(s,.005,r)>.005$ and $U(s,-.005,r)<-.005$&\file{caps.hpp}, \file{caps}&$\abs s\le.002$, $\abs u\le.005$, $r\in\Rs$&program\nr
+\T wide chart: contraction along the graph below $.01$&same&same&record\nr
+\T caps: signs at the ends of each band&\file{caps}, inner function \file{cap}&$\abs o\le.0015$ and the two bands in $y$&program\nr
+\T $\abs s<.00127$ and $\abs u<.0048$ for the points of the upper band, $\abs s<.00053$ and $\abs u<.0048$ for $P\iota\zeta$, $\zeta$ in the lower band&same&same&record\nr
+\T derivative of the cap functions $>.93$&same&same, $m\in\iv{.56}{1.60}$&record\\
+\end{tests}
+The numbers $24.0578$ and $24.0580$ are enclosed by outward division, and \file{R} is the hull, so all of $\Rs$ is covered. The end of a cap band is represented by the machine numbers nearest to the printed ones, and the two bands are tested as closed intervals.
+
+\subsection{The strip near the threshold}
+\begin{tests}
+\T Prop.~\ref{prop:strip}(a): sides, duration $>.5$, speeds, slope of $g_0$ in the cone&\file{regular.hpp}, \file{Pilot::box}&nine bands in $y$, $\abs o\le.0015$, $r\in\Rs$&program\nr
+\T image slope above the lower limit by $.002$, below $1.598$; offset $<.00147$&same&same&program\nr
+\T $\Dm P_y>D_P$ in each band, with $D_P$ from Table~\ref{tab:growth} and $1.0102$ in the last band&\file{run.cpp} sets the bound for each band, \file{regular.hpp} tests it&nine bands, $r\in\Rs$&both\nr
+\T $\Dm P_y<36$&same&same&record\nr
+\T (b), first statement: $2.39631<x<2.47629$, $.56<g_0'<1.60$, vertical speed below $-10$; hence $x-y>0$&\file{run.cpp}, \file{main}&$\abs{y+.80134336}\le.03$, $\abs o\le.0015$, $r\in\Rs$&program\nr
+\T (b): entrance bounds, sides, area and vector cones, $A>78$, $du>3$&\file{local.hpp}, \file{EntryStats}&$20\times16$ boxes covering the rectangle&program\nr
+\T $A<104$, $3.55<du<4.61$&same&same&record\nr
+\T (c): duration, sign, speed, image slope&\file{local.hpp}, \file{ExitStats::box}&$0\le z\le6.5$, $\abs v\le.022z$, $\abs c\le.04$&program\nr
+\T exit derivative in $\iv{.304}{.462}$ (program: $>.28$)&same&same&record\nr
+\T (c): offset $<.00145$&\file{regular.hpp}, \file{Boundary}&the three edges of the exit triangle&program\nr
+\T initial speeds below $100$&\file{second/regular.cpp}, \file{second/local.cpp}&strip&program\nr
+\T Prop.~\ref{prop:sink}, transition&\file{sink.hpp}, \file{overlap}&$.0048\le u\le.0057$, $\abs s\le.000099$&program\nr
+\T Prop.~\ref{prop:sink}, corridor&\file{sink.hpp}, \file{SinkStats::band}&$.0015\le t\le1$, all $\abs e\le E(t)$&program\\
+\end{tests}
+\emph{Offsets.} When the direct enclosure of the offset of the image is too wide, the program uses the value at the centre of the box plus the derivative times the radii. In the variables $(o,y,r)$ the derivative of $\pm P_x-g_0(\pm P_y)$ has, up to the common sign $\pm$, the components $\mathsf a_x$, $\mathsf a_y+g_0'(y)\mathsf a_x$ and $\mathsf a_r+\mathsf a_z$, where $\mathsf a$ is the row $DP_x-g_0'(\pm P_y)\,DP_y$ evaluated over the whole box. This is valid because $g_0$ is $C^1$ and piecewise smooth.
+
+\emph{Edges suffice for the exit triangle.} The map from the exit face to the section is a local diffeomorphism, because both crossings are transverse: the flux of volume through the face equals that through the section, up to the factor $e^{-41T/3}$, so the determinant is not zero. The offset is a function without critical points of the section point. So its restriction to the triangle has no extremum in the interior.
+
+\emph{The corridor.} The flight \eqref{eq:scaled} is integrated for the hull of all admissible $e$ and $a$. The derivatives in $t$ and $e$ use the columns $(c_0,0,0,-Q)$ and $(-1,0,0,0)$, the fourth coordinate being $\varrho$. The interval of $t$ is $\iv{.0015}{1}$ and includes the limiting equation at $\varrho=0$.
+
+\subsection{Continuation}
+The sweep is \file{range/main.cpp}, with functions in \file{range/sweep.cpp}; its degree is $12$. The end tests are \file{range/ends.cpp}, with degree $20$ and step ceiling $3/256$. The parameter interval is divided into $683$ steps of length $.001$ from $24.058$ to $24.741$, which are grouped in $19$ blocks for the sweep and in groups of at most $40$ steps for the ends. In a block with upper end $r_1$ the ordinates cover the hull of \eqref{eq:widestrip} over the block.
+\begin{tests}
+\T Prop.~\ref{prop:wide}: $x-y>0$, initial vertical speed in $(-150,-10)$, $\partial_yg_0$ in the cone&\file{Test::regular}, \file{Test::enter}&whole strip \eqref{eq:widestrip}&program\nr
+\T (a)&\file{Test::regular}&six bands in $y$, $\abs o\le.004$&program\nr
+\T (b), with $A>51$&\file{Test::enter}&entrance band, $\abs o\le.004$&program\nr
+\T $A>56$, $du<3.6$&same&same&record\nr
+\T (c), derivative $>.22$&\file{Test::exitface}&$0\le z\le10.9$, $\abs v\le.021z$&program\nr
+\T derivative $>.25$&same&same&record\nr
+\T (c), offset&\file{Test::exitface} with \file{boundary}&the three edges&program\nr
+\T (d), two points of the line with offsets beyond $\mp.004$ and ordinates in the stated range; $\mathcal F<-.5$ at $y=3$; tip&\file{ends.cpp}, \file{Ends::ends}&all $r$&program\nr
+\T (d), $\mathcal F\circ\hat P<u_{\rm top}-10^{-6}$ on the line&\file{Ends::top}&all intersections of line and strip&program\nr
+\T (e)&\file{Ends::sample}&eight curves in $(o,r)$&program\nr
+\T Table~\ref{tab:passage}, right column&\file{scalars.py}, \file{passage}&numbers&program\\
+\end{tests}
+At $y=-4$ the band to the left is tested with initial slopes from $.545$ (the smaller of the two lower limits, chosen by the upper end of the box) and with $m\ge.87$ required of $g_0'$. For images the stricter limit is required when the lower end of the enclosure is below $-4$. Every band is thus tested with the larger cone at the start and the smaller one at the image.
+
+The sweep has been run at degree $12$ and the end tests at degree $20$. The consistency test \file{range/compare.cpp} compares the two representations of the derivative at $144$ points; it is not an independent proof.
+
+\subsection{The explicit case}
+\begin{tests}
+\T Prop.~\ref{prop:sharp}&\file{finite/sharp.cpp}&boxes named in the text&both\nr
+\T Prop.~\ref{prop:growth}: $a$ and $G$ in each band; expansion $<36$&\file{finite/tight.cpp}, \file{Stats::reg}, \file{main}&nine bands, $r=24.0578$&both\nr
+\T Prop.~\ref{prop:growth}: $E$ at the entrance; $G$ and $a$ for the exit face&\file{Stats::test}, \file{Stats::face}, \file{main}&entrance rectangle; $0\le z\le6.5$, $\abs v\le.022z$&both\nr
+\T curvature $<1$&\file{tight.cpp}, \file{main}&all $352$ cubics&both\nr
+\T $D_P$ in Table~\ref{tab:growth}&\file{crisis/run.cpp}, \file{crisis/regular.hpp}&nine bands, $r\in\Rs$&both\nr
+\T constants in \eqref{eq:integrals} and \eqref{eq:Rbounds}&\file{scalars.py}, \file{check}&numbers&program\nr
+\T \eqref{eq:edges}, \eqref{eq:induct}, loss below $3.13\cdot10^{-12}$, the final bounds&\file{scalars.py}, \file{finite}&numbers&program\nr
+\T $\tau$ against $S$; position of the lost interval; boxes for \file{sharp.cpp}; the inequalities between numbers in the proof of Lemma~\ref{lem:central}, except that the slope factor $.0422$ is tested only as $<1$, with $T>.57$; the bound with $T>\frac12$ is evaluated in the text&\file{scalars.py}, \file{density}, \file{check}, \file{finite}&numbers&program\\
+\end{tests}
+
+\subsection{The second program}\label{app:second}
+The directory \file{second} contains a separate implementation, which goes through all computed statements used for Theorems~\ref{thm:A}--\ref{thm:D}. A number is a centre with a radius. The remainder of the Taylor series is bounded by a majorant for the whole tail, not by a derivative on an enclosing box. The state is carried in a moving frame. The search for the first hit divides a step into eight parts. Nothing is read from the output of the first program. The unstable branch starts at $w=\frac34$ instead of $w=1$, with the terms up to $n=32$; by the bound in Lemma~\ref{lem:series} the rest, and its derivative in $r$, are at most $10\,(\frac3{16})^{33}/(1-\frac3{16})<2\cdot10^{-19}$ (\file{gap.cpp}, \file{range/launch.hpp}). \file{tight.py} uses the terms up to $n=145$ and the bound $10\,(\frac w4)^{146}/(1-\frac w4)$.
+
+\emph{Near the threshold.} The files \file{cycle}, \file{gap}, \file{caps}, \file{regular}, \file{local}, \file{join}, \file{exit} and \file{sink} cover the same domains as the first program, slightly enlarged, and test all inequalities that Sections~\ref{sec:gap}--\ref{sec:escape} use, among them $\Dm P_y>1.015$, image offset below $.001$, and exit derivative above $.305$ on the larger face $0\le z\le8.5$. The exact inequalities in the left column of Table~\ref{tab:passage} are in \file{second/inequalities.py}. It does not reproduce the upper bounds $104$, $4.61$ and $.462$ of Proposition~\ref{prop:strip}, which are used in Section~\ref{sec:finite} only.
+
+\emph{Continuation.} The files in \file{second/range} cover the closed interval $24.058\le r\le\rtop$ in $32$ closed blocks.
+\begin{tests}
+\T Prop.~\ref{prop:wide}(a), with $1.01$ and $.0015$&\file{sweep.cpp}, \file{regular}&both sides of the entrance band, $\abs o\le.004$&program\nr
+\T (c), derivative $>.26$, offset $<.0015$&\file{sweep.cpp}, \file{face}&the whole exit triangle, not only its edges&program\nr
+\T derivative $>.27149$&same&same&record\nr
+\T (b), and the signs at $y=-1.165$, $-.475$ and $c_0\pm.020$ in (e)&\file{ends.cpp}, \file{entry}&entrance band&program\nr
+\T $A>57.06$, $du<3.555$&same&same&record\nr
+\T (e), folded ordinates&\file{ends.cpp}, \file{jumps}&four curves in $(o,r)$&program\nr
+\T (d), line and strip&\file{ends.cpp}, \file{bracket}&all $r$&program\nr
+\T (d), $\mathcal F<-.5$ at $y=3$ (the program requires $\mathcal F<u_{\rm top}-4\cdot10^{-6}$; it prints $\mathcal F-u_{\rm top}$, at most $-1$ by the record, and $u_{\rm top}<.4932$)&same&all $r$&record\nr
+\T (d), return of the line&\file{ends.cpp}, \file{cap}&a piece of the line longer than its part in the strip&program\nr
+\T (d), $T$ and $A_1$&\file{ends.cpp}, \file{tips}&all $r$&program\nr
+\T Table~\ref{tab:passage}, right column, and the numbers in Lemma~\ref{lem:growth}&\file{inequalities.py}&numbers&program\nr
+\T the values after \eqref{eq:sharper}&\file{controls.cpp}&single point&program\nr
+\T $.00915$ and $.02635$ in Remark~\ref{rem:untrimmed} (the program requires $.009$ and $.026$)&same&single point&record\\
+\end{tests}
+In (b) it replaces the inequalities $u<-0.1$ and $u>0.1$ at the edges by $\pm u>.6\abs v$, which is what the proofs use.
+
+\emph{What the comparison means.} The two programs share no code for arithmetic, integration, events or covers. They share the mathematical reduction of this paper: the same charts, strips, reference curves, cones and list of inequalities. Agreement therefore supports the computed propositions, not the arguments built on them. The second program is an independent recalculation by the producers of the first. It is not a replication by others.
+
+\file{second/tight.py} integrates single orbits with polynomial approximations and a bound for the residual, in arithmetic with $405$ bits (Arb, through python-flint). It uses the bounds of Lemma~\ref{lem:graph} for the variation over the initial radii.
+
+\section{Rounding}\label{app:rounding}
+The first program uses binary64 numbers with rounding to nearest. After every operation each end of an interval is moved outwards to the next number. The programs check at the start that the rounding mode is as assumed and that gradual underflow is present, and they are compiled without contraction of products and sums and without reordering. The propagation of generators in the main configuration uses ordinary products, and the term $2^{-48}\abs{A_{ij}}$ in Section~\ref{sec:kernel} covers their error: four products and four additions with unit roundoff $2^{-53}$. The term $10^{-290}$ covers underflow. Decimal constants that define a chart, a region or the function $g_0$ are the nearest binary64 numbers, used exactly as such in all tests. The rational numbers $8/3$, $24.0578$, $24.0579$, $24.0580$, and the ends of the parameter blocks, are enclosed by outward division.
+
+In the second program an operation enlarges the radius by $2^{-52}$ times the modulus of the result plus $10^{-290}$, and every radius is multiplied by $1+2^{-49}$. The program stops if a division is unsafe, and at the end it checks the floating-point flags.
+
+All printed numbers are for the record. The decisions in the programs are made with the binary numbers, those in the checker with the margin stated above.
+
+\section{Joins between regions}\label{app:joins}
+\emph{Regular bands and entrance band near the threshold.} The bands meet at common machine numbers, and each is a closed interval. The entrance is tested on the rectangle $\abs{x-2.4363}\le.04$, $\abs{y+.80134336}\le.03$, that is $-.83134336\le y\le-.77134336$. This overlaps the regular bands, which end at $-.8313$ and begin at $-.7714$. The test \file{join} in \file{crisis/run.cpp} covers the full height of the rectangle: for $\abs{y+.80134336}\le.03$ and $\abs o\le.0015$ it gives $2.39631<x<2.47629$, slopes $g_0'$ in $(.56,1.60)$ and vertical speed below $-10$. The program \file{second/join.cpp} finds $x$ in $(2.4123,2.4603)$ and $g_0'$ in $(.7469,.7498)$ on the same set. This is used twice: the strip over the entrance band lies in the rectangle, and in Section~\ref{sec:finite} a curve $o=$ const can be followed from an end of the entrance band to the edge of the rectangle. The sides of the exits on the overlaps agree with those of the regular images, because both are tested.
+
+\emph{Entrance and region \eqref{eq:region}.} The enclosures at time $3/8$ lie inside $\mathcal B$: $\abs v<.028<.022\cdot8.4$. In the continuation, $\abs v<.021z$ is tested on each box.
+
+\emph{Region and exit face.} Near the threshold orbits leave with $z<6.5$, as shown after Lemma~\ref{lem:cones}, and the exit triangle covers $0\le z\le6.5$. In the continuation the exit triangle covers the whole height $10.9$ of the region, so no estimate of the residence time is needed.
+
+\emph{Caps and strip.} The bands $\iv{4.791}{4.795}$ and $\iv{-6.05}{-6.046}$ are contained in the strip \eqref{eq:strip}, on which the regular tests are made, so the regular bounds hold on both sides of the caps. The images of the caps are in the bands: on the stable curve of the cycle, over the whole wide chart, $\abs u<.00031$ and $\abs s\le.002$, so $\abs{y-Y_0}<.32\cdot.002+.00031<.001$.
+
+\emph{Cycle chart and corridor.} An orbit with positive gap has $u<.0057$ at its first hit with $u\ge.0048$ (Lemma~\ref{lem:capture}), and the box $.0048\le u\le.0057$, $\abs s\le.000099$ lies in the corridor by the test \file{overlap}.
+
+\emph{Continuation blocks.} Consecutive blocks have a common end point $r$, in both programs. The local calculation covers the closed interval $\iv{24.0578}{24.0580}$ and the continuation begins at the closed end $24.058$, so the two overlap in this one value. The reference function and the domain are defined by one formula for all $r$, so nothing has to be matched between blocks. At $r=24.058$ the two constructions of the attractor give the same set (end of Section~\ref{sec:range}).
+
+\section{The bounds for the density}\label{app:growth}
+We explain the numbers $E$ and $G$ of Proposition~\ref{prop:growth}. Let $V(0)$ be a fixed initial direction of length at most $l$, where $l=1.89$ for $(m,1,0)$, $m\le1.6$, and $l=1.01$ on the exit face. Let $V(t)$ be its image and $\mathsf w=X\times V$, so that
+\[\dot V=DX\,V,\qquad\dot{\mathsf w}=\bigl(-\tfrac{41}3-DX^{\!\top}\bigr)\mathsf w .\]
+Let $\mathsf l$ and $\mathsf b$ be upper bounds for the integrals over the flight of the largest eigenvalue, or $0$ if it is negative, of the symmetric parts of $DX$ and of $-\frac{41}3-DX^{\!\top}$. The function \file{major} certifies such a bound on each step by the signs of two pivots and a Schur complement; the matrix has a zero in the $yz$ place. The whole last step is included. Then $\abs{V(t)}\le v:=l\,e^{\mathsf l}$.
+
+Move the initial point along the graph and keep the direction fixed. The derivative of $\mathsf w(0)$ is $(DX\,V)\times V$, of length at most $M_il^2$, with $M=25+\abs{r-z}+2\abs x+\abs y$ a bound for $\norm{DX}$ and the indices $i,e$ for the start and the end. The derivative of the equation for $\mathsf w$ contributes at most $2\abs V\abs{\mathsf w}$, as $X$ is quadratic. So the derivative of $\mathsf w(t)$ at fixed time is at most
+\begin{equation}\label{eq:E}
+E=e^{\mathsf b}\bigl(M_il^2+2\,T\,v\,\abs{X_i}\,l\bigr),
+\end{equation}
+where $T$ is the duration. This is the quantity $E$ at the entrance.
+
+At a hit let $q=\abs{\dot z}$ and let $d$ be the expansion $\Dm P_y$. The image vector is $d\,(m',1)$ with $\abs{m'}\le1.6$, so $\abs{\mathsf w}\le2d\abs{X_e}$. The hitting time changes at most at the rate $v/q$. The two components of the image vector are components of $\mathsf w$, with $r$ fixed, divided by $\dot z$. So the derivative of the numerator, relative to $d$ and per unit of image length, is at most
+\[G_0=\frac E{d^2q}+\frac{2v\,(M_e+14)\,\abs{X_e}}{d\,q^2},\]
+and that of $\log q$ is at most $2M_e/q$. Hence $G=G_0+2M_e/q$ bounds the derivative of $\log d$. In the slope $m'$ the common denominator cancels, and its derivative is at most $(1+1.6)\,G_0\le2.6\,G$. The program evaluates $G$ on each box and prints the largest value. The bound $a$ for the derivative of $\log d$ in the slope $m$ is $\abs{\partial_xP_y}/d$.
+
+\bibliographystyle{abbrv}
+\bibliography{refs}
+\end{document}

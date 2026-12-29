@@ -1,0 +1,20 @@
+Fonts embedded in the PDF files of the paper
+
+paper/paper.pdf and the two figures paper/figures/section.pdf and paper/figures/lifetime.pdf embed subsets of the
+following fonts. They are not covered by LICENSE and keep their own licences. Everything else in the archive is under
+CC0 1.0 (../LICENSE).
+
+Latin Modern (LMRoman, LMMono), the text fonts of the paper. Copyright 2003--2009 by B. Jackowski and J. M. Nowacki
+(on behalf of TeX Users Groups). Released under the GUST Font License, a licence based on the LaTeX Project Public
+License (LPPL). The licence text is distributed with the fonts, in the Latin Modern package on CTAN (fonts/lm). It is
+not copied into this archive.
+
+Computer Modern (CMR, CMBX, CMMI, CMSY, CMEX, CMSS) and the AMS fonts MSBM10 and EUFM10, the mathematics fonts of the
+paper. Copyright 1997, 2009 (Computer Modern in Type 1 form) and 2001--2009 (AMS fonts) by the American
+Mathematical Society, with Reserved Font Names. Released under the SIL Open Font License, version 1.1; the licence text
+is distributed with the fonts, in the amsfonts package on CTAN (fonts/amsfonts). It is not copied into this archive.
+
+Fonts of the two figures, taken from the Matplotlib distribution, whose licence files name their terms:
+DejaVu Serif (DejaVu fonts licence, based on the Bitstream Vera licence; file LICENSE_DEJAVU), STIXGeneral (STIX Font
+License of 24 May 2010, copyright 2001--2010 by the STI Pub Companies; file LICENSE_STIX), and the TrueType versions of
+Computer Modern named Cmr10, Cmmi10 and Cmsy10 (the BaKoMa fonts). The licence texts are not copied into this archive.

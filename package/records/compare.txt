@@ -1,0 +1,7 @@
+# job compare
+# command compare
+# sources 9707ee736b6da11a72eb63408a94e9180673c01f3eee17ef2784e1318888c2ab
+# program fa88ac18b62fab5d76ee35e932999862b8464a9ace90606e40cc886ce62cc621
+# status 0
+# output ca9e0e95944ea4936bb95d40cf6ccada6cf1ae4505ba997991f0754eaefb5d52
+intersections 144 wrong signs rejected 144

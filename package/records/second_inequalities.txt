@@ -1,0 +1,40 @@
+# job second_inequalities
+# command second/inequalities.py
+# sources 9707ee736b6da11a72eb63408a94e9180673c01f3eee17ef2784e1318888c2ab
+# program 5be73c52293e05ae59ae9807313e172cd5db7d99414d1454a9a4141a4c68d179
+# status 0
+# output f90200c40815e75f692ed5fbec013d3a69cf10fd36cb218bc0ad5617f9caf7a0
+lambda lower test 1.3136
+lambda upper test 1.2624
+Hurwitz slack 4.299333333333333
+k slack 0.00021065675340768277
+kz slack 0.005
+kx slack 0.00203
+Zu slack 0.0097
+Zv slack 0.003916
+xy upper slack 0.010030927835051547
+xy lower slack 0.00588953488372093
+z lower slack 0.008108553333333334
+z upper face slack 20.416666666666668
+v face slack 0.04915
+exit speed lower slack 0.00632
+exit speed upper slack 0.54
+v forcing slack 0.00632
+residence slack 0.11971488379497293
+exit z slack 0.5241121475396366
+u sector rate above 1 0.4
+v decay for |u| <= .4 |v| 17.944
+variation rate above 7 0.2315
+dv face slack 2.3195
+dz face slack 1.7053333333333334
+area rate above 4.8 0.05733333333333333
+B face slack 1.4222666666666666
+C face slack 0.2028
+B ratio damping 21.519866666666665
+C ratio damping 15.2708
+local expansion above 2.11 0.007142857142857143
+flux slack 0.00021939676024564217
+wide graph slack 2.906e-05
+cap y slack 0.00116197
+transition overshoot slack 8.071e-05
+PASS

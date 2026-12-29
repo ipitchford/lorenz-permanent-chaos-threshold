@@ -1,0 +1,7 @@
+# job scalars
+# command scalars.py
+# sources 9707ee736b6da11a72eb63408a94e9180673c01f3eee17ef2784e1318888c2ab
+# program 76ece6b971b6e4aa0ba8986668849eaffa64e24dcbc36d230ba2fd223dc7361a
+# status 0
+# output fa0b8a334d3ef22cf5c1770b603d686ed5aba821e7e33c69e4ef8e1f545ab779
+ALL SCALAR INEQUALITIES HOLD

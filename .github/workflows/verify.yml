@@ -1,0 +1,52 @@
+name: verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Make the complete run instead of the quick selection"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: python-flint (the version used before release)
+        run: |
+          python3 -m pip install --disable-pip-version-check --only-binary=:all: python-flint==0.9.0
+      - name: Digests of every shipped file
+        run: |
+          sha256sum -c --strict --quiet SHA256SUMS
+      - name: No assert statement in any program
+        run: |
+          ! grep -rnE --include='*.py' '^[[:space:]]*assert([[:space:](]|$)' package
+      - name: Stored records
+        run: |
+          set -euo pipefail
+          cd package
+          python3 check_records.py | tee "$RUNNER_TEMP/records.log"
+          test "$(tail -n 1 "$RUNNER_TEMP/records.log")" = "ALL 48 STORED RECORDS ACCEPTED. Nothing was recomputed."
+      - name: Run (quick selection; complete on request)
+        run: |
+          set -euo pipefail
+          cd package
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.full }}" = "true" ]; then
+            mode=""
+            want="ALL COMPUTATIONS AND CHECKS SUCCEEDED"
+          else
+            mode="--quick"
+            want="QUICK SELECTION SUCCEEDED. This selection does not prove the theorems."
+          fi
+          python3 run_all.py $mode --threads 4 --out "$RUNNER_TEMP/run" | tee "$RUNNER_TEMP/run.log"
+          test "$(tail -n 1 "$RUNNER_TEMP/run.log")" = "$want"

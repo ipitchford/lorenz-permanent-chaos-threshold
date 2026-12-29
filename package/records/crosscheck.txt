@@ -1,0 +1,8 @@
+# job crosscheck
+# command crosscheck
+# sources 9707ee736b6da11a72eb63408a94e9180673c01f3eee17ef2784e1318888c2ab
+# program f4127910ed88b2209507e24ab8442cb442a7368baa997e8590e476201445abce
+# status 0
+# output 0e7ff201df0f4743b59b62909dd5029dfeefd16c792664f72f228b8a0ea08383
+ordinary vs compound 72 points; ordinary vs normalized 54 points
+negative controls: 1.021 fails at the upper end extension, omitting graph motion reverses the coarse endpoint signs
