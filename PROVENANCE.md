@@ -8,7 +8,7 @@
 
 Version 0.1.0-candidate (doi:10.5281/zenodo.25737945) contains an incorrect search record. Its file RESEARCH_GATES.json lists eleven different phrases as search queries, dates them 29 December 2026 and names every service against each of them. Ten of the eleven were not sent to any service. The eleventh, the single word "preturbulence", was sent to GitHub only. The phrases describe topics and were written when the file was compiled. The comparison with earlier work rested on other searches made on the same day.
 
-In this version the file lists as queries only strings that were matched with a logged call that sent them, each with its time, the one service that received it and what the search returned. The other statements about searches, reading and review were compared with the logs and the review reports. One was changed: the pages of Kaplan and Yorke (1979) that were read are stated more narrowly. The review record stands as it was.
+In this version the file lists as queries only strings that were matched with a logged call that sent them, each with its time, the one service that received it and what the search returned. The other statements about searches, reading and review were compared with the logs and the review reports. These were changed. The pages of Kaplan and Yorke (1979) that were read are stated more narrowly, and it is said more exactly which passages of Tucker (2002) were read. The review record stands as it was. The notes on limitations no longer refer to the list of searches.
 
 The theorems, the proofs and the programs are unchanged. Every file in package/ is identical to version 0.1.0-candidate, and the text of the paper differs only in the version and the DOI.
 
