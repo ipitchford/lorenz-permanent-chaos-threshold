@@ -2,7 +2,15 @@
 
 - Author of record: Anonymous. Published by Evidence Press (https://evidencepress.org). The work is AI-assisted: the proof, the paper
   and the programs were developed with AI systems and checked by AI-assisted adversarial review (see `ASSURANCE.md`). Not peer reviewed.
-- Version 0.1.0-candidate, released 29 December 2026; doi:10.5281/zenodo.25737945 (all versions: doi:10.5281/zenodo.25737944).
+- Version 0.1.1-candidate, released 29 December 2026; doi:10.5281/zenodo.25757092 (all versions: doi:10.5281/zenodo.25737944). It follows version 0.1.0-candidate, released on the same day; doi:10.5281/zenodo.25737945.
+
+## Change since version 0.1.0-candidate
+
+Version 0.1.0-candidate (doi:10.5281/zenodo.25737945) contains an incorrect search record. Its file RESEARCH_GATES.json lists eleven different phrases as search queries, dates them 29 December 2026 and names every service against each of them. Ten of the eleven were not sent to any service. The eleventh, the single word "preturbulence", was sent to GitHub only. The phrases describe topics and were written when the file was compiled. The comparison with earlier work rested on other searches made on the same day.
+
+In this version the file lists as queries only strings that were matched with a logged call that sent them, each with its time, the one service that received it and what the search returned. The other statements about searches, reading and review were compared with the logs and the review reports. One was changed: the pages of Kaplan and Yorke (1979) that were read are stated more narrowly. The review record stands as it was.
+
+The theorems, the proofs and the programs are unchanged. Every file in package/ is identical to version 0.1.0-candidate, and the text of the paper differs only in the version and the DOI.
 
 ## Changes at publication
 
@@ -15,7 +23,7 @@ The paper and the programs were final on 29 December 2026. Two files were then c
 
 | File | SHA-256 of the final text | Shipped |
 |---|---|---|
-| `paper/paper.tex` | `4df1708c191c0625902431eda688356927eeb0d757162cf038928e5db72f2ec8` | `f6911d0ea5c016de3ae56438eed107c52e48ecd1ba289753d51342221474352c` |
+| `paper/paper.tex` | `4df1708c191c0625902431eda688356927eeb0d757162cf038928e5db72f2ec8` | `722bead365e576b54bb7256205928ec28ea1a75d402e4704ed403e91771917e0` |
 | `paper/paper.pdf` | `a995a09331598340d57089cff83b241d307acf7a77c3ac7ac6ee4e14ca7b3215` | rebuilt (see `SHA256SUMS`) |
 | `package/README.md` | `a284ac3c108940ca95095b66db84e97576cb83cab5ada0e807502763fa91d676` | `fa42934ea704224ded39800d7f66151764ab69f147f749d7a09ddd8810ea8a8a` |
 

@@ -37,13 +37,13 @@ The reviews were AI-assisted and adversarial. They are internal checks, not peer
 2. **Paper.** Two reviewers read a draft of the paper. The one that read the proofs found that Theorem C(b) was false as printed: the order of the constants was wrong, because the distance from r* must
    depend on the bounds of the density. It also found missing regularity arguments in the proof of Theorem D. The one that read the computed statements and the programs found no wrong inequality. It found that
    one column of a table was not enforced by the checker, and that the text claimed too much for the checker. All of this was repaired.
-3. **Changed proofs.** A new reviewer then read the changed proofs and found no major defect. It asked for minor repairs, which were made. Those last changes were checked by the producer only.
+3. **Changed proofs.** A new reviewer then read the changed proofs and found no major defect. It asked for minor repairs, which were made. Those last changes were checked by the producer only. Version 0.1.1-candidate changes nothing in the mathematics and was not reviewed again.
 
 ## Prior art
 
 Searches on 29 December 2026 covered arXiv, DataCite, OpenAlex, GitHub and the web. They found no earlier proof of the statements of Theorems A to E for these equations, and no announcement of one. The transition,
 its mechanism and the exponent are old, and Section 1.3 of the paper gives the credit. Limits: zbMATH and MathSciNet were not searched; many hits were judged by title or abstract; Robbins (1977) and Grebogi, Ott and
-Yorke (1982) were seen in abstract only; Sparrow's book of 1982 was not consulted; several other sources were read in the relevant sections only. A search of limited scope is not proof of absence. See `RESEARCH_GATES.json`.
+Yorke (1982) were seen in abstract only; Sparrow's book of 1982 was not consulted; several other sources were read in the relevant sections only. A search of limited scope is not proof of absence. `RESEARCH_GATES.json` lists the queries that bear on each claim, as they were sent, with time, service and result, and says how far the main sources were read. The search record of version 0.1.0-candidate was incorrect; `PROVENANCE.md` says how.
 
 ## Runs
 

@@ -1,6 +1,7 @@
 {
  "schemaVersion": "1.0",
- "note": "Compiled at publication from Section 1.3 of the paper and the searches of 29 December 2026. The comparison rests on searches of limited scope; it is not a proof of novelty. Limits: zbMATH and MathSciNet were not searched; many hits were judged by title or abstract; Robbins (1977) and Grebogi, Ott and Yorke (1982) were seen in abstract only; the book of Sparrow (1982) was not consulted; other sources were read in the relevant sections.",
+ "note": "Compiled at publication from Section 1.3 of the paper and the searches of 29 December 2026. The comparison rests on searches of limited scope; it is not a proof of novelty. Limits: zbMATH and MathSciNet were not searched; many hits were judged by title or abstract; Robbins (1977) and Grebogi, Ott and Yorke (1982) were seen in abstract only; the book of Sparrow (1982) was not consulted; other sources were read in the relevant sections. How to read the entries under searches: \"query\" is the string as it was sent, \"corpus\" the one service that received it, \"filter\" a restriction sent with it, \"timeUtc\" the start of the call, and \"returned\" what that search returned, as far as its output was kept. Each string was matched with a logged call that sent it. The entries are the queries that bear on the claim; look-ups of single papers and queries on side topics are left out. The field name sourcesReadInFull is fixed by the file format; the list includes some sources that were read only in part, and readWhat says how far each was read.",
+ "correctionOfPreviousVersion": "Version 0.1.0-candidate (doi:10.5281/zenodo.25737945) contains an incorrect search record. Its file RESEARCH_GATES.json lists eleven different phrases as search queries, dates them 29 December 2026 and names every service against each of them. Ten of the eleven were not sent to any service. The eleventh, the single word \"preturbulence\", was sent to GitHub only. The phrases describe topics and were written when the file was compiled. The comparison with earlier work rested on other searches made on the same day. In this version the file lists as queries only strings that were matched with a logged call that sent them, each with its time, the one service that received it and what the search returned. The other statements about searches, reading and review were compared with the logs and the review reports. One was changed: the pages of Kaplan and Yorke (1979) that were read are stated more narrowly. The review record stands as it was. The theorems, the proofs and the programs are unchanged. Every file in package/ is identical to version 0.1.0-candidate, and the text of the paper differs only in the version and the DOI.",
  "contributionMap": [
   {
    "claim": "Exactly one parameter value in [24.0578, 24.0580] at which the unstable branches of the origin tend to the two specified saddle cycles, with an interval of width 1e-12",
@@ -9,13 +10,60 @@
    "searches": [
     {
      "date": "2026-12-29",
-     "query": "24.0579 with Lorenz",
-     "corpus": "arXiv listing search (10 queries), DataCite (7 queries), OpenAlex (works citing the main sources, title and abstract searches, and a full-text search for 24.0579 and 24.058), GitHub repositories, issues and pull requests, and web searches, 29 December 2026"
+     "timeUtc": "00:32",
+     "query": "Lorenz equations r=24.06 rigorous proof heteroclinic connection origin to saddle periodic orbit \"24.06\" attractor coexist computer-assisted",
+     "corpus": "web search",
+     "returned": "sources that give 24.06 and the numerical value 24.0579; no proof of the connection"
     },
     {
      "date": "2026-12-29",
-     "query": "Lorenz heteroclinic or point-to-cycle connection with proof",
-     "corpus": "arXiv listing search (10 queries), DataCite (7 queries), OpenAlex (works citing the main sources, title and abstract searches, and a full-text search for 24.0579 and 24.058), GitHub repositories, issues and pull requests, and web searches, 29 December 2026"
+     "timeUtc": "00:38",
+     "query": "titles.title:Lorenz AND descriptions.description:\"24.06\" AND created:[2026-06-29 TO *]",
+     "corpus": "DataCite",
+     "returned": "nothing found"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "00:38",
+     "query": "descriptions.description:\"24.0579\"",
+     "corpus": "DataCite",
+     "returned": "9 found: records of species occurrences, unrelated"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "00:38",
+     "query": "descriptions.description:(Lorenz AND heteroclinic) AND created:[2026-06-29 TO *]",
+     "corpus": "DataCite",
+     "returned": "4 found: versions of the code for a paper on contracting Lorenz attractors in cubic vector fields; not this connection"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "00:40",
+     "query": "Lorenz 24.0579",
+     "corpus": "GitHub issues and pull requests",
+     "returned": "nothing found"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "00:40",
+     "query": "Lorenz attractor heteroclinic bifurcation",
+     "corpus": "arXiv listing search",
+     "returned": "5 found, judged by title: none with a proof for the Lorenz equations at this value"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "01:21",
+     "query": "rigorous computer-assisted proof Lorenz equations heteroclinic connection origin to saddle periodic orbits r=24.0579 birth of Lorenz attractor singular hyperbolic",
+     "corpus": "web search",
+     "returned": "numerical computations of the connection; no computer-assisted proof of it"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "03:38",
+     "query": "\"Lorenz system\" AND (heteroclinic OR homoclinic OR \"singular hyperbolic\")",
+     "corpus": "DataCite",
+     "filter": "created from 1 June 2026",
+     "returned": "3 found, judged by title: none on this connection"
     }
    ],
    "closestPriorWork": "Afraimovich, Bykov, Shilnikov (1977): the mechanism and the value 24.06. Dieci and Rebaza (2004), Doedel, Kooi, van Voorn and Kuznetsov (2008), Doedel, Krauskopf and Osinga (2006, 2015): numerical computation of the connection.",
@@ -28,13 +76,41 @@
    "searches": [
     {
      "date": "2026-12-29",
-     "query": "creation of a Lorenz attractor with proof",
-     "corpus": "arXiv listing search (10 queries), DataCite (7 queries), OpenAlex (works citing the main sources, title and abstract searches, and a full-text search for 24.0579 and 24.058), GitHub repositories, issues and pull requests, and web searches, 29 December 2026"
+     "timeUtc": "00:37",
+     "query": "Lorenz attractor heteroclinic bifurcation periodic orbits boundary of existence proof basin",
+     "corpus": "OpenAlex, general search",
+     "returned": "136 found, the first 7 shown and judged by title: no proof for the Lorenz equations near 24.06"
     },
     {
      "date": "2026-12-29",
-     "query": "Lorenz attractor computer-assisted",
-     "corpus": "arXiv listing search (10 queries), DataCite (7 queries), OpenAlex (works citing the main sources, title and abstract searches, and a full-text search for 24.0579 and 24.058), GitHub repositories, issues and pull requests, and web searches, 29 December 2026"
+     "timeUtc": "00:37",
+     "query": "singular hyperbolic attractor",
+     "corpus": "OpenAlex, title and abstract",
+     "filter": "published from 29 June 2026",
+     "returned": "27 found, judged by title: none on the Lorenz equations near 24.06"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "01:25",
+     "query": "rigorous \"Lorenz system\" interval of Rayleigh numbers r near 24.06 existence of singular hyperbolic attractor coexisting with stable equilibria computer assisted proof 2025 2026 arXiv transient chaos escape rate scaling",
+     "corpus": "web search",
+     "returned": "a paper on periodic orbits and chaotic dynamics at r = 18 (arXiv 2612.02185); nothing proved near 24.06"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "03:38",
+     "query": "\"Lorenz attractor\" AND (birth OR creation OR crisis OR escape)",
+     "corpus": "DataCite",
+     "filter": "created from 1 June 2026",
+     "returned": "39 found, judged by title: no proof of the creation of the attractor"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "03:38",
+     "query": "(\"singular hyperbolic\" OR \"singular-hyperbolic\") AND (attractor OR escape)",
+     "corpus": "DataCite",
+     "filter": "created from 1 June 2026",
+     "returned": "2 found, judged by title: none on the Lorenz equations near 24.06"
     }
    ],
    "closestPriorWork": "Tucker (2002): the attractor at the classical value r = 28. Afraimovich, Bykov, Shilnikov (1977, 1983) and Bykov, Shilnikov (1992): theorems on return maps under geometric assumptions. Kaplan and Yorke (1979): coexistence observed numerically.",
@@ -47,13 +123,54 @@
    "searches": [
     {
      "date": "2026-12-29",
-     "query": "Lorenz preturbulence or metastable chaos with theorem or proof",
-     "corpus": "arXiv listing search (10 queries), DataCite (7 queries), OpenAlex (works citing the main sources, title and abstract searches, and a full-text search for 24.0579 and 24.058), GitHub repositories, issues and pull requests, and web searches, 29 December 2026"
+     "timeUtc": "00:37",
+     "query": "\"transient chaos\" Lorenz",
+     "corpus": "OpenAlex, title and abstract",
+     "filter": "published from 29 June 2026",
+     "returned": "3 found, judged by title: no proof of the transition"
     },
     {
      "date": "2026-12-29",
-     "query": "transient chaos lifetime power law Lorenz",
-     "corpus": "arXiv listing search (10 queries), DataCite (7 queries), OpenAlex (works citing the main sources, title and abstract searches, and a full-text search for 24.0579 and 24.058), GitHub repositories, issues and pull requests, and web searches, 29 December 2026"
+     "timeUtc": "00:37",
+     "query": "chaotic transient lifetime scaling exponent Lorenz saddle index crisis",
+     "corpus": "OpenAlex, general search",
+     "returned": "23 found, the first 7 shown and judged by title: no proved exponent for the Lorenz equations"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "00:38",
+     "query": "descriptions.description:(Lorenz AND (\"transient chaos\" OR preturbulence OR \"boundary crisis\" OR \"metastable chaos\")) AND created:[2026-06-29 TO *]",
+     "corpus": "DataCite",
+     "returned": "11 found, among them arXiv 2612.02185 (r = 18); judged by title, no bound for the lifetime near 24.06"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "00:40",
+     "query": "Lorenz transient chaos",
+     "corpus": "arXiv listing search",
+     "returned": "11 found, judged by title: no bound for the lifetime near 24.06"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "00:40",
+     "query": "Lorenz transient chaos",
+     "corpus": "GitHub issues and pull requests",
+     "returned": "27 issues and 37 pull requests found, the first of each shown and judged by title: none relevant"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "00:44",
+     "query": "Lorenz system sigma=10 b=8/3 transient chaos average lifetime near r=24.06 scaling exponent escape crisis \"24.06\" numerical average transient time power law",
+     "corpus": "web search",
+     "returned": "numerical studies, a thesis and work on machine learning; no proof"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "03:38",
+     "query": "\"Lorenz\" AND (\"transient chaos\" OR \"metastable chaos\" OR preturbulence OR \"boundary crisis\")",
+     "corpus": "DataCite",
+     "filter": "created from 1 June 2026",
+     "returned": "13 found, judged by title: no bound for the lifetime near 24.06"
     }
    ],
    "closestPriorWork": "Yorke and Yorke (1979): the exponent, derived under an assumption on the density of surviving orbits. Grebogi, Ott, Romeiras and Yorke (1987): a second heuristic derivation.",
@@ -66,13 +183,45 @@
    "searches": [
     {
      "date": "2026-12-29",
-     "query": "escape through small holes with Lorenz or cusp map",
-     "corpus": "arXiv listing search (10 queries), DataCite (7 queries), OpenAlex (works citing the main sources, title and abstract searches, and a full-text search for 24.0579 and 24.058), GitHub repositories, issues and pull requests, and web searches, 29 December 2026"
+     "timeUtc": "00:32",
+     "query": "escape rate small holes Lorenz-like maps rigorous mean escape time boundary crisis scaling theorem piecewise expanding transient chaos",
+     "corpus": "web search",
+     "returned": "papers on small holes; none on the mean escape time of Lorenz-like maps at such a transition"
     },
     {
      "date": "2026-12-29",
-     "query": "extremal index with escape rate",
-     "corpus": "arXiv listing search (10 queries), DataCite (7 queries), OpenAlex (works citing the main sources, title and abstract searches, and a full-text search for 24.0579 and 24.058), GitHub repositories, issues and pull requests, and web searches, 29 December 2026"
+     "timeUtc": "00:37",
+     "query": "escape rate Lorenz map hole singular flow open geometric Lorenz",
+     "corpus": "OpenAlex, general search",
+     "returned": "271 found, the first 7 shown and judged by title: no limit law for the Lorenz equations"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "00:38",
+     "query": "descriptions.description:(\"escape rate\" AND (Lorenz OR \"boundary crisis\" OR \"small hole\" OR \"small holes\")) AND created:[2026-01-01 TO *]",
+     "corpus": "DataCite",
+     "returned": "3 found, judged by title: two on the control of another system, one on black holes"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "00:40",
+     "query": "Lorenz maps escape rate",
+     "corpus": "arXiv listing search",
+     "returned": "1 found: a numerical method for maps with holes (arXiv 1204.2329)"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "00:40",
+     "query": "Lorenz map hole escape",
+     "corpus": "arXiv listing search",
+     "returned": "1 found: a numerical method for maps with holes (arXiv 1204.2329)"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "01:21",
+     "query": "Yorke Yorke 1979 Metastable chaos transition to sustained chaotic behavior Lorenz model mean decay time power law exponent critical r 24.06 analytically; escape rate boundary crisis geometric Lorenz map extremal index Keller Liverani",
+     "corpus": "web search",
+     "returned": "nothing on an extremal index for this problem and no formula for the escape rate"
     }
    ],
    "closestPriorWork": "Kaplan and Yorke (1979): a roughly exponential distribution observed. Keller and Liverani (2009): first-order escape formulas under spectral assumptions, with a fixed cusp map of another range of powers.",
@@ -85,11 +234,27 @@
    "searches": [
     {
      "date": "2026-12-29",
-     "query": "Lorenz transient lifetime rigorous bound",
-     "corpus": "arXiv listing search (10 queries), DataCite (7 queries), OpenAlex (works citing the main sources, title and abstract searches, and a full-text search for 24.0579 and 24.058), GitHub repositories, issues and pull requests, and web searches, 29 December 2026"
+     "timeUtc": "00:37",
+     "query": "average transient lifetime chaotic boundary crisis rigorous proof interval maps",
+     "corpus": "OpenAlex, general search",
+     "returned": "106 found, the first 7 shown and judged by title: no proved bound for the Lorenz equations"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "00:44",
+     "query": "Lorenz system sigma=10 b=8/3 transient chaos average lifetime near r=24.06 scaling exponent escape crisis \"24.06\" numerical average transient time power law",
+     "corpus": "web search",
+     "returned": "numerical studies, a thesis and work on machine learning; no proof"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "01:25",
+     "query": "rigorous \"Lorenz system\" interval of Rayleigh numbers r near 24.06 existence of singular hyperbolic attractor coexisting with stable equilibria computer assisted proof 2025 2026 arXiv transient chaos escape rate scaling",
+     "corpus": "web search",
+     "returned": "a paper on periodic orbits and chaotic dynamics at r = 18 (arXiv 2612.02185); nothing proved near 24.06"
     }
    ],
-   "closestPriorWork": "No comparable proved bound was found.",
+   "closestPriorWork": "Judged by title and abstract, none of the searches listed here returned a comparable proved bound.",
    "verdict": "new-in-bounded-search"
   },
   {
@@ -99,13 +264,24 @@
    "searches": [
     {
      "date": "2026-12-29",
-     "query": "boundary crisis with Lorenz",
-     "corpus": "arXiv listing search (10 queries), DataCite (7 queries), OpenAlex (works citing the main sources, title and abstract searches, and a full-text search for 24.0579 and 24.058), GitHub repositories, issues and pull requests, and web searches, 29 December 2026"
+     "timeUtc": "00:32",
+     "query": "Lorenz equations r=24.06 rigorous proof heteroclinic connection origin to saddle periodic orbit \"24.06\" attractor coexist computer-assisted",
+     "corpus": "web search",
+     "returned": "sources that give 24.06 and the numerical value 24.0579; no proof of the connection"
     },
     {
      "date": "2026-12-29",
-     "query": "preturbulence",
-     "corpus": "arXiv listing search (10 queries), DataCite (7 queries), OpenAlex (works citing the main sources, title and abstract searches, and a full-text search for 24.0579 and 24.058), GitHub repositories, issues and pull requests, and web searches, 29 December 2026"
+     "timeUtc": "00:34",
+     "query": "Metastable chaos: The transition to sustained chaotic behavior in the Lorenz model",
+     "corpus": "OpenAlex, general search",
+     "returned": "the paper of Yorke and Yorke (1979)"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "00:34",
+     "query": "Preturbulence: a regime observed in a fluid flow model of Lorenz",
+     "corpus": "OpenAlex, general search",
+     "returned": "the paper of Kaplan and Yorke (1979)"
     }
    ],
    "closestPriorWork": "Robbins (1977); Afraimovich, Bykov, Shilnikov (1977); Kaplan and Yorke (1979); Yorke and Yorke (1979); Grebogi, Ott and Yorke (1983). Not new.",
@@ -118,8 +294,33 @@
    "searches": [
     {
      "date": "2026-12-29",
-     "query": "Lorenz attractor computer-assisted",
-     "corpus": "arXiv listing search (10 queries), DataCite (7 queries), OpenAlex (works citing the main sources, title and abstract searches, and a full-text search for 24.0579 and 24.058), GitHub repositories, issues and pull requests, and web searches, 29 December 2026"
+     "timeUtc": "00:37",
+     "query": "\"Lorenz system\" rigorous",
+     "corpus": "OpenAlex, title and abstract",
+     "filter": "published from 29 June 2026",
+     "returned": "16 found, judged by title: none on this transition"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "00:37",
+     "query": "\"Lorenz equations\" proof",
+     "corpus": "OpenAlex, title and abstract",
+     "filter": "published from 29 June 2026",
+     "returned": "2 found, judged by title: none on this transition"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "00:38",
+     "query": "(titles.title:\"Lorenz\" OR descriptions.description:\"Lorenz equations\" OR descriptions.description:\"Lorenz system\") AND descriptions.description:(\"computer-assisted\" OR rigorous OR \"interval arithmetic\") AND created:[2026-06-29 TO *]",
+     "corpus": "DataCite",
+     "returned": "41 found, judged by title: none on this transition"
+    },
+    {
+     "date": "2026-12-29",
+     "timeUtc": "00:40",
+     "query": "Lorenz equations computer-assisted",
+     "corpus": "arXiv listing search",
+     "returned": "8 found, judged by title: none on this transition"
     }
    ],
    "closestPriorWork": "Tucker (2002): normal form at the origin and validated integration for the classical parameters.",
@@ -144,7 +345,7 @@
   {
    "citation": "J. L. Kaplan, J. A. Yorke, Preturbulence, Commun. Math. Phys. 67 (1979)",
    "usedFor": "temporary chaos, coexistence, observed distribution",
-   "readWhat": "Table 1, Sections 2 and 3, and pp. 93-97 and 107",
+   "readWhat": "Table 1, Sections 2 and 3, and pp. 95-96 and 107",
    "date": "2026-12-29",
    "evidenceLocator": "https://doi.org/10.1007/BF01221359"
   },
@@ -179,7 +380,7 @@
   {
    "citation": "W. Tucker, A rigorous ODE solver and Smale's 14th problem, Found. Comput. Math. 2 (2002)",
    "usedFor": "attractor at the classical parameters",
-   "readWhat": "main theorem and the statements on parameters",
+   "readWhat": "main theorem, and the passages found by searching for the word parameter",
    "date": "2026-12-29",
    "evidenceLocator": "https://doi.org/10.1007/s002080010018"
   }
@@ -188,7 +389,7 @@
   {
    "limitation": "No value is proved for the constant in the limit law.",
    "closingQuestion": "Can the constant be enclosed?",
-   "triedOrSearched": "Sections 1.2, 1.3, 9 and 13 of the paper; the searches listed above",
+   "triedOrSearched": "No result in this release; see Sections 1.2, 9 and 13 of the paper.",
    "estimatedCost": "new research",
    "cheap": false,
    "decision": "OPEN",
@@ -198,7 +399,7 @@
   {
    "limitation": "The proved mean at r = 24.0578 is about six orders of magnitude below the numerical estimate.",
    "closingQuestion": "Can the bound be brought close to the estimate?",
-   "triedOrSearched": "Sections 1.2, 1.3, 9 and 13 of the paper; the searches listed above",
+   "triedOrSearched": "No result in this release; see Sections 1.2, 9 and 13 of the paper.",
    "estimatedCost": "new research",
    "cheap": false,
    "decision": "OPEN",
@@ -208,7 +409,7 @@
   {
    "limitation": "The attractor is continued only to r = 24.741.",
    "closingQuestion": "Does it continue to the classical value r = 28?",
-   "triedOrSearched": "Sections 1.2, 1.3, 9 and 13 of the paper; the searches listed above",
+   "triedOrSearched": "No result in this release; see Sections 1.2, 9 and 13 of the paper.",
    "estimatedCost": "new research",
    "cheap": false,
    "decision": "OPEN",
@@ -218,7 +419,7 @@
   {
    "limitation": "Typical orbits exactly at the threshold are not described.",
    "closingQuestion": "What do typical orbits do at r*?",
-   "triedOrSearched": "Sections 1.2, 1.3, 9 and 13 of the paper; the searches listed above",
+   "triedOrSearched": "No result in this release; see Sections 1.2, 9 and 13 of the paper.",
    "estimatedCost": "new research",
    "cheap": false,
    "decision": "OPEN",
@@ -228,7 +429,7 @@
   {
    "limitation": "Orbits that start far from the strips are not treated.",
    "closingQuestion": "What is the fate of almost every orbit of the full space just below r*?",
-   "triedOrSearched": "Sections 1.2, 1.3, 9 and 13 of the paper; the searches listed above",
+   "triedOrSearched": "No result in this release; see Sections 1.2, 9 and 13 of the paper.",
    "estimatedCost": "new research",
    "cheap": false,
    "decision": "OPEN",
@@ -238,7 +439,7 @@
   {
    "limitation": "Only sigma = 10 and b = 8/3.",
    "closingQuestion": "Can the threshold be continued as a curve in the parameters?",
-   "triedOrSearched": "Sections 1.2, 1.3, 9 and 13 of the paper; the searches listed above",
+   "triedOrSearched": "No result in this release; see Sections 1.2, 9 and 13 of the paper.",
    "estimatedCost": "new research",
    "cheap": false,
    "decision": "OPEN",

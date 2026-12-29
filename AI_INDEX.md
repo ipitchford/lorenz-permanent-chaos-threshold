@@ -17,7 +17,7 @@ densities; other values of the parameters 10 and 8/3; any statement about weathe
 Assurance: AI-assisted; computer-assisted proof; AI-assisted adversarial review; no human specialist. Not peer reviewed; not formally verified. Details:
 [ASSURANCE.md](ASSURANCE.md).
 
-Version 0.1.0-candidate, doi:[10.5281/zenodo.25737945](https://doi.org/10.5281/zenodo.25737945) (all versions: doi:[10.5281/zenodo.25737944](https://doi.org/10.5281/zenodo.25737944)); repository
+Version 0.1.1-candidate (corrects the search record of 0.1.0-candidate; theorems, proofs and programs unchanged), doi:[10.5281/zenodo.25757092](https://doi.org/10.5281/zenodo.25757092) (all versions: doi:[10.5281/zenodo.25737944](https://doi.org/10.5281/zenodo.25737944)); repository
 https://github.com/ipitchford/lorenz-permanent-chaos-threshold; author: Anonymous (Evidence Press).
 
 Start with [README.md](README.md), then [ASSURANCE.md](ASSURANCE.md) and [CLAIMS.json](CLAIMS.json). Appendix A of the paper maps every computed inequality to a file and a function.

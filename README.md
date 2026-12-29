@@ -1,7 +1,7 @@
 # Where chaos becomes permanent in the Lorenz equations
 
-Release name: `lorenz-permanent-chaos-threshold` · version 0.1.0-candidate · author: Anonymous (Evidence Press) ·
-doi:[10.5281/zenodo.25737945](https://doi.org/10.5281/zenodo.25737945) (all versions: doi:[10.5281/zenodo.25737944](https://doi.org/10.5281/zenodo.25737944)) · unrefereed: **not peer reviewed**.
+Release name: `lorenz-permanent-chaos-threshold` · version 0.1.1-candidate · author: Anonymous (Evidence Press) ·
+doi:[10.5281/zenodo.25757092](https://doi.org/10.5281/zenodo.25757092) (all versions: doi:[10.5281/zenodo.25737944](https://doi.org/10.5281/zenodo.25737944)) · unrefereed: **not peer reviewed**.
 
 A motion can look chaotic for longer than anyone could watch and still settle down in the end. In the Lorenz equations
 
@@ -39,6 +39,14 @@ The proofs combine written analysis with interval arithmetic.
 
 The work is AI-assisted: the proof, the paper and the programs were developed with AI systems. It was checked by AI-assisted adversarial review. No
 human specialist has checked it. **Not peer reviewed; not formally verified.** Details: [ASSURANCE.md](ASSURANCE.md).
+
+## Change since version 0.1.0-candidate
+
+Version 0.1.0-candidate (doi:10.5281/zenodo.25737945) contains an incorrect search record. Its file RESEARCH_GATES.json lists eleven different phrases as search queries, dates them 29 December 2026 and names every service against each of them. Ten of the eleven were not sent to any service. The eleventh, the single word "preturbulence", was sent to GitHub only. The phrases describe topics and were written when the file was compiled. The comparison with earlier work rested on other searches made on the same day.
+
+In this version the file lists as queries only strings that were matched with a logged call that sent them, each with its time, the one service that received it and what the search returned. The other statements about searches, reading and review were compared with the logs and the review reports. One was changed: the pages of Kaplan and Yorke (1979) that were read are stated more narrowly. The review record stands as it was.
+
+The theorems, the proofs and the programs are unchanged. Every file in package/ is identical to version 0.1.0-candidate, and the text of the paper differs only in the version and the DOI.
 
 ## Checking the computation
 
@@ -84,5 +92,5 @@ licences (`licences/FONTS.txt`). Cited works keep their own rights.
 ## Citation
 
 Anonymous (2026). *Where chaos becomes permanent in the Lorenz equations.* Evidence Press, version
-0.1.0-candidate (unrefereed). Zenodo. doi:[10.5281/zenodo.25737945](https://doi.org/10.5281/zenodo.25737945).
+0.1.1-candidate (unrefereed). Zenodo. doi:[10.5281/zenodo.25757092](https://doi.org/10.5281/zenodo.25757092).
 Repository: https://github.com/ipitchford/lorenz-permanent-chaos-threshold. Page: https://evidencepress.org/releases/lorenz-permanent-chaos-threshold/.
